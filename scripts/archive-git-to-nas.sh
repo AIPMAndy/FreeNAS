@@ -22,7 +22,7 @@ fi
 
 REPO_INPUT=$1
 NAS_MOUNT_ROOT=$2
-DEST_REL=\${3:-Projects/GitHub-Archives}
+DEST_REL=${3:-Projects/GitHub-Archives}
 
 if [[ "$DEST_REL" == /* || "$DEST_REL" == *".."* ]]; then
   echo "ERROR: destination must be a safe relative path." >&2
@@ -47,7 +47,7 @@ REPO_ROOT=$(git -C "$REPO_INPUT" rev-parse --show-toplevel 2>/dev/null) || {
 # Refuse to write to an ordinary local directory when the NAS mount is absent.
 case "$(uname -s)" in
   Darwin)
-    if ! mount | grep -F " on \${NAS_MOUNT_ROOT} (" >/dev/null 2>&1; then
+    if ! mount | grep -F " on ${NAS_MOUNT_ROOT} (" >/dev/null 2>&1; then
       echo "ERROR: path is not an active mount point. Refusing to write locally." >&2
       exit 3
     fi
@@ -55,7 +55,7 @@ case "$(uname -s)" in
   Linux)
     MOUNT_TARGET=$(findmnt -n -o TARGET --target "$NAS_MOUNT_ROOT" 2>/dev/null || true)
     if [[ "$MOUNT_TARGET" != "$NAS_MOUNT_ROOT" ]]; then
-      echo "ERROR: NAS_MOUNT_ROOT must be the exact mount point. Found: \${MOUNT_TARGET:-none}" >&2
+      echo "ERROR: NAS_MOUNT_ROOT must be the exact mount point. Found: ${MOUNT_TARGET:-none}" >&2
       exit 3
     fi
     ;;
@@ -73,7 +73,7 @@ if [[ -n "$(git -C "$REPO_ROOT" status --porcelain)" ]]; then
 fi
 
 COMMIT=$(git -C "$REPO_ROOT" rev-parse HEAD)
-SHORT_SHA=\${COMMIT:0:12}
+SHORT_SHA=${COMMIT:0:12}
 BRANCH=$(git -C "$REPO_ROOT" branch --show-current)
 if [[ -z "$BRANCH" ]]; then
   BRANCH=detached
@@ -82,14 +82,14 @@ SAFE_BRANCH=$(printf '%s' "$BRANCH" | tr '/ ' '--')
 REPO_NAME=$(basename "$REPO_ROOT")
 STAMP=$(date '+%Y%m%d-%H%M%S')
 
-DEST_DIR="\${NAS_MOUNT_ROOT%/}/\${DEST_REL}"
+DEST_DIR="${NAS_MOUNT_ROOT%/}/${DEST_REL}"
 mkdir -p "$DEST_DIR"
 
-ARCHIVE_NAME="\${REPO_NAME}-\${SAFE_BRANCH}-\${SHORT_SHA}-\${STAMP}.tar.gz"
-ARCHIVE_PATH="\${DEST_DIR}/\${ARCHIVE_NAME}"
-TEMP_ARCHIVE="\${DEST_DIR}/.\${ARCHIVE_NAME}.tmp.$$"
-MANIFEST_PATH="\${ARCHIVE_PATH}.manifest.txt"
-TEMP_MANIFEST="\${MANIFEST_PATH}.tmp.$$"
+ARCHIVE_NAME="${REPO_NAME}-${SAFE_BRANCH}-${SHORT_SHA}-${STAMP}.tar.gz"
+ARCHIVE_PATH="${DEST_DIR}/${ARCHIVE_NAME}"
+TEMP_ARCHIVE="${DEST_DIR}/.${ARCHIVE_NAME}.tmp.$$"
+MANIFEST_PATH="${ARCHIVE_PATH}.manifest.txt"
+TEMP_MANIFEST="${MANIFEST_PATH}.tmp.$$"
 
 cleanup() {
   rm -f "$TEMP_ARCHIVE" "$TEMP_MANIFEST"
