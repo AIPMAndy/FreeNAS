@@ -1,40 +1,44 @@
-name: Deploy FreeNAS Docs
-
+name: FreeNAS quality and Pages
 on:
   push:
     branches: [main]
-    paths:
-      - '**.md'
-      - 'docs/**'
-      - 'index.html'
-      - '_sidebar.md'
-      - '.github/workflows/pages.yml'
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-      - name: Upload artifact
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned build dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Build static site and validate Markdown links
+        run: python scripts/build_site.py
+      - name: Regression tests
+        run: python -m unittest discover -s tests -v
+      - name: Check JavaScript
+        run: node --check site/app.js
+      - name: Package only generated public files
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          path: dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/configure-pages@v5
+      - uses: actions/deploy-pages@v4
