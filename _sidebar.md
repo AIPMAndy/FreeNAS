@@ -1,6 +1,7 @@
 * **FreeNAS**
   * [项目首页](/)
   * [路线图](docs/00-roadmap.md)
+  * [平台实战指南](docs/platforms/README.md)
 * **基础与架构**
   * [NAS 基础与选购](docs/01-nas-fundamentals.md)
   * [存储设计与权限](docs/02-storage-design.md)
@@ -26,3 +27,8 @@
   * [模板与检查清单](docs/18-templates-and-checklists.md)
   * [术语表](docs/19-glossary.md)
   * [官方资料与来源](docs/20-sources-and-references.md)
+  * [应用部署配方](docs/21-application-recipes.md)
+  * [Homelab 实验清单](docs/22-homelab-projects.md)
+  * [灾难恢复实验室](docs/23-disaster-recovery-lab.md)
+  * [性能基准测试](docs/24-performance-benchmark.md)
+  * [配置示例](examples/README.md)
