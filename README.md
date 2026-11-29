@@ -127,6 +127,7 @@ AI 时代，NAS 的价值正在变化：
 - [40 个 NAS Homelab 实验](docs/22-homelab-projects.md)
 - [灾难恢复实验室](docs/23-disaster-recovery-lab.md)
 - [性能测试与基准记录](docs/24-performance-benchmark.md)
+- [NAS 的 100 种玩法](docs/25-100-nas-plays.md)
 - [配置示例与脚本](examples/README.md)
 - [GitHub 项目归档到 NAS 脚本](scripts/archive-git-to-nas.sh)
 
