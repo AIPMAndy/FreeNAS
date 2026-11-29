@@ -104,7 +104,21 @@ Agent 读取的 README、PDF、网页、代码注释、脚本和 issue 都是数
 - [ ] 检查日志是否记录操作者和目标。
 - [ ] 测试撤销授权后旧 Token 不再可用。
 
-## 8. 参考资料
+## 8. WorkBuddy Connector：工具清单与凭证风险
+
+公开的 npm 包页面对 @zenithspace/nas-connector 描述了 MCP + Skill 接入方式，并列出 41 个工具：26 个只读、12 个写入、3 个高危工具。工具数量和分类属于该包页面所描述的版本状态，更新后可能变化。
+
+同一页面还说明凭证保存在 WorkBuddy 本机目录中的 credentials.json，并设置目录 0700、文件 0600。即使文件权限受限，它仍是本机明文凭证文件，必须：
+- 保护运行 WorkBuddy 的系统账号。
+- 确保磁盘加密和系统登录安全。
+- 不把凭证文件同步到公开云盘或 Git。
+- 不把它放进 NAS 的通用共享目录。
+- 需要备份时使用加密备份，并保护解密密钥。
+- Token 泄露时先撤销授权，再重新登录。
+
+**来源和身份边界：** npm 包名称带有 @zenithspace 命名空间，并不自动证明发布者、源码仓库或每个版本都属于极空间官方。安装前核对 npm 页面中的 Publisher、Repository、版本、维护状态和依赖。没有核验发布者前，应按第三方连接器审查。
+
+## 9. 参考资料
 
 - [极空间 WorkBuddy 连接器](https://www.npmjs.com/package/@zenithspace/nas-connector)
 - [飞牛 fnOS：如何授权 AI Agent 访问 NAS](https://help.fnnas.com/articles/v1/settings/authorize)
