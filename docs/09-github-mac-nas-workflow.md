@@ -91,25 +91,25 @@ Git archive 不会自动排除已提交的密钥或缓存；export-ignore 也可
 7. 读回关键文件并核对哈希。
 8. 更新项目清单和备份状态。
 
-## 7. 使用项目归档脚本
+## 7. 使用项目归档脚本（安全加固版）
 
-仓库提供脚本：scripts/archive-git-to-nas.sh。
-
-在 FreeNAS 仓库根目录运行：
+适用 macOS / Linux，Python 3.10+、Git、真实挂载的 SMB/NFS 私有共享。Windows 用户可采用独立的受控备份流程；不建议用 WSL 伪装普通本地目录为 NAS。先确认目标账号、共享权限与数据敏感度。
 
 ~~~bash
-bash scripts/archive-git-to-nas.sh /path/to/repository /Volumes/YourNAS Projects/GitHub-Archives
+# 在 FreeNAS 仓库根目录运行；先审查已提交内容与目标权限
+bash scripts/archive-git-to-nas.sh /path/to/repository /Volumes/YourNAS Projects/GitHub-Archives --reviewed
 ~~~
 
-脚本有几项刻意设置的保护：
-- 要求 NAS 挂载根目录确实处于挂载状态；Mac 检查挂载表，Linux 检查 findmnt。
-- 如果 Git 工作区有未提交或未跟踪文件，直接拒绝执行。
-- 只归档当前 HEAD 已提交内容。
-- 生成 tar.gz 和 SHA256 manifest。
-- 不删除源文件和旧归档。
-- Git submodule 内容不会被 git archive 自动包含，需单独归档或初始化后处理。
+- 必须人工审查提交内容并明确传入 --reviewed；常见敏感文件名会触发拒绝，但文件名检测不能代替完整的秘密扫描。
+- 只接受真实 SMB/NFS 挂载根目录，拒绝普通本地目录、路径逃逸、符号链接子目录和嵌套挂载。
+- 本机临时目录生成压缩包，远程写入独立随机命名的归档目录；使用排他创建，不覆盖旧文件。
+- 从 NAS 读回 SHA256 并与本机归档对比，成功后写入 complete.json；缺少或损坏完成清单的目录不应当作可用备份。
+- 拒绝未提交工作区和归档中的符号链接；不删除源文件或旧归档。
+- Python 本机临时归档会包含已提交内容，使用可信加密系统盘，不处理未获授权的客户或敏感数据。
 
-脚本属于源码归档工具，不是完整 Git 灾备工具。真实 SMB/NFS 断线、权限与恢复需在目标设备的测试目录验证。测试状态以仓库 CI 和审核台账为准。
+这不是全量秘密扫描，也不是完整 Git 历史备份。网络文件系统的服务端行为、断电持久性、实际断线重连、用户 ACL 仍须实机核验；NAS 同一设备上的快照不能代替异地独立副本。CI 使用真实临时 Git 仓库和普通文件，模拟挂载判定进行负面测试；不是物理 SMB/NFS 测试。
+
+失败时保留可能不完整的专用目录供核对；确认后再手动清理。恢复时先检查 complete.json、SHA256、提交 ID，在隔离目录解包测试，不覆盖当前工作区。
 
 ## 8. 不要备份什么
 
