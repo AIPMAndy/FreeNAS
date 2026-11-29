@@ -96,7 +96,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-git -C "$REPO_ROOT" archive --format=tar.gz --output="$TEMP_ARCHIVE" "$COMMIT"
+git -C "$REPO_ROOT" archive --format=tar "$COMMIT" | gzip -c > "$TEMP_ARCHIVE"
 
 if command -v shasum >/dev/null 2>&1; then
   HASH=$(shasum -a 256 "$TEMP_ARCHIVE" | awk '{print $1}')
