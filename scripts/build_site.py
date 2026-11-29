@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Build static, searchable HTML from public Markdown. No runtime CDN."""
+"""Build static, searchable HTML documentation from public Markdown. No runtime CDN."""
 import argparse
 import html
 import json
+import math
 import posixpath
 import re
 import shutil
@@ -14,9 +15,27 @@ ROOT = Path(__file__).resolve().parents[1]
 REPO = "https://github.com/AIPMAndy/FreeNAS"
 SITE = "https://aipmandy.github.io/FreeNAS/"
 WEBSITE = "https://metaver.vip/"
+COMPANY_SITE = "https://www.a6no1.cn/"
+KB_SITE = "https://kb.metaver.vip/"
 CONTACT = "AIPMAndy"
+DEFAULT_DESC = "FreeNAS：AI 时代的 NAS 私有数据中心开源实战手册，29 章覆盖选购、存储、备份、Docker、安全、AI Agent 接入与 100 种玩法，AI 酋长 Andy 维护。"
 MD = MarkdownIt("commonmark", {"html": False}).enable("table")
 BRAND = re.compile(r"<!-- andy-contact:start -->.*?<!-- andy-contact:end -->", re.S)
+
+RESERVED_IDS = {
+    "fn-content",
+    "fn-search",
+    "fn-search-clear",
+    "fn-results",
+    "fn-nav-details",
+    "fn-toc",
+    "fn-toc-list",
+    "fn-progress",
+    "fn-theme-toggle",
+    "fn-backtop",
+    "fn-toast",
+    "fn-copy-status",
+}
 
 def esc(s):
     return html.escape(str(s), quote=True)
@@ -42,14 +61,54 @@ def walk(tokens):
         if tok.children:
             yield from walk(tok.children)
 
+def strip_md(text):
+    text = re.sub(r"```.*?```", " ", text, flags=re.S)
+    text = re.sub(r"~~~.*?~~~", " ", text, flags=re.S)
+    text = re.sub(r"!\[([^\]]*)\]\([^)]+\)", r"\1", text)
+    text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
+    text = re.sub(r"`([^`]+)`", r"\1", text)
+    text = re.sub(r"^[#>*\-\s|]+", "", text, flags=re.M)
+    text = re.sub(r"[*_~]+", "", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    return text
+
+def extract_description(raw):
+    for block in re.split(r"\n\s*\n", raw):
+        s = block.strip()
+        if not s or s.startswith(("#", "|", "```", "~~~", "---", "<!--")):
+            continue
+        plain = strip_md(s)
+        if len(plain) >= 24:
+            return (plain[:138] + "…") if len(plain) > 140 else plain
+    return DEFAULT_DESC
+
+def estimate_minutes(raw):
+    plain = strip_md(raw)
+    cjk = len(re.findall(r"[\u4e00-\u9fff]", plain))
+    words = len(re.findall(r"[A-Za-z0-9_]+", plain))
+    mins = math.ceil((cjk / 420.0) + (words / 220.0))
+    return max(1, mins)
+
+def page_category(source):
+    if source == "README.md":
+        return "总览"
+    if "/platforms/" in source:
+        return "品牌专项"
+    if source.startswith("docs/"):
+        return "核心章节"
+    if source.startswith("examples/"):
+        return "配置示例"
+    return "项目说明"
+
 def parse(source):
     raw = BRAND.sub("", (ROOT / source).read_text(encoding="utf-8"))
     tokens = MD.parse(raw)
-    ids = set()
+    ids = set(RESERVED_IDS)
     title = source
+    headings = []
     for i, tok in enumerate(tokens):
         if tok.type == "heading_open":
-            name = tokens[i+1].content
+            name = tokens[i + 1].content
             stem = slug(name)
             ident = stem
             n = 1
@@ -60,7 +119,19 @@ def parse(source):
             tok.attrSet("id", ident)
             if tok.tag == "h1" and title == source:
                 title = name
-    return {"raw": raw, "tokens": tokens, "title": title, "ids": ids}
+            elif tok.tag in ("h2", "h3"):
+                headings.append({"level": int(tok.tag[1]), "id": ident, "text": name})
+    return {
+        "raw": raw,
+        "plain": strip_md(raw),
+        "tokens": tokens,
+        "title": title,
+        "ids": ids,
+        "headings": headings,
+        "description": extract_description(raw),
+        "minutes": estimate_minutes(raw),
+        "category": page_category(source),
+    }
 
 def resolve_links(source, entry, pages, errors):
     page = page_path(source)
@@ -90,8 +161,8 @@ def resolve_links(source, entry, pages, errors):
                 errors.append((source, raw, "missing anchor"))
         elif (ROOT / rel).is_file():
             dest = REPO + "/blob/main/" + quote(rel, safe="/")
-        elif (ROOT / rel / "README.md").is_file() and rel+"/README.md" in pages:
-            dest = href_from(page, page_path(rel+"/README.md"))
+        elif (ROOT / rel / "README.md").is_file() and rel + "/README.md" in pages:
+            dest = href_from(page, page_path(rel + "/README.md"))
         elif (ROOT / rel).is_dir():
             dest = REPO + "/tree/main/" + quote(rel, safe="/")
         else:
@@ -103,54 +174,253 @@ def resolve_links(source, entry, pages, errors):
             dest += "#" + u.fragment
         tok.attrSet(key, dest)
 
+def ordered_reading_list(pages):
+    chapters = sorted(p for p in pages if p.startswith("docs/") and "/platforms/" not in p)
+    platforms = []
+    if "docs/platforms/README.md" in pages:
+        platforms.append("docs/platforms/README.md")
+    platforms += sorted(p for p in pages if "/platforms/" in p and p != "docs/platforms/README.md")
+    extras = sorted(p for p in pages if p.startswith("examples/"))
+    meta = [p for p in ("README.en.md", "CONTRIBUTING.md", "SECURITY.md") if p in pages]
+    seq = ["README.md"] + chapters + platforms + extras + meta
+    return [p for p in seq if p in pages]
+
 def nav(page, pages):
-    groups = [("快速开始", ["README.md", "docs/27-seven-day-playbook.md", "docs/25-100-nas-plays.md", "docs/26-zspace-agent-skill.md"]),
-              ("全部章节", sorted(p for p in pages if p.startswith("docs/") and "/platforms/" not in p)),
-              ("品牌专项", sorted(p for p in pages if "/platforms/" in p)),
-              ("模板与项目", sorted(p for p in pages if p.startswith("examples/") or p in ("README.en.md", "CONTRIBUTING.md", "SECURITY.md")))]
+    groups = [
+        ("快速开始", ["README.md", "docs/27-seven-day-playbook.md", "docs/25-100-nas-plays.md", "docs/26-zspace-agent-skill.md"]),
+        ("全部章节", sorted(p for p in pages if p.startswith("docs/") and "/platforms/" not in p)),
+        ("品牌专项", sorted(p for p in pages if "/platforms/" in p)),
+        ("模板与项目", sorted(p for p in pages if p.startswith("examples/") or p in ("README.en.md", "CONTRIBUTING.md", "SECURITY.md"))),
+    ]
     output = []
     for title, paths in groups:
-        output.append("<h2>"+esc(title)+"</h2><ul>")
-        for path in paths:
-            if path in pages:
-                url = href_from(page, page_path(path))
-                current = ' aria-current="page"' if page == page_path(path) else ""
-                output.append('<li><a href="'+esc(url)+'"'+current+'>'+esc(pages[path]["title"])+'</a></li>')
-        output.append("</ul>")
+        valid = [p for p in paths if p in pages]
+        if not valid:
+            continue
+        output.append('<div class="nav-group"><h2>' + esc(title) + '</h2><ul>')
+        for path in valid:
+            url = href_from(page, page_path(path))
+            current = ' aria-current="page"' if page == page_path(path) else ""
+            label = "首页总览" if path == "README.md" else pages[path]["title"]
+            output.append('<li><a href="' + esc(url) + '"' + current + '>' + esc(label) + '</a></li>')
+        output.append("</ul></div>")
     return "".join(output)
 
-def layout(source, entry, pages):
+def render_toc(entry):
+    headings = [h for h in entry["headings"] if h["level"] in (2, 3)]
+    if len(headings) < 2:
+        return ""
+    items = []
+    for h in headings[:40]:
+        cls = "toc-h3" if h["level"] == 3 else "toc-h2"
+        items.append(f'<li class="{cls}"><a href="#{esc(h["id"])}">{esc(h["text"])}</a></li>')
+    return (
+        '<aside class="toc-rail" id="fn-toc" aria-label="本页目录">'
+        '<div class="toc-inner"><h2>本页目录</h2><ul id="fn-toc-list">'
+        + "".join(items)
+        + "</ul></div></aside>"
+    )
+
+def render_pager(source, page, pages, order):
+    if source not in order:
+        return ""
+    idx = order.index(source)
+    prev_p = order[idx - 1] if idx > 0 else None
+    next_p = order[idx + 1] if idx + 1 < len(order) else None
+    if not prev_p and not next_p:
+        return ""
+    parts = ['<nav class="pager" aria-label="上下篇导航">']
+    if prev_p:
+        url = href_from(page, page_path(prev_p))
+        label = "首页总览" if prev_p == "README.md" else pages[prev_p]["title"]
+        parts.append(f'<a class="pager-card prev" href="{esc(url)}"><span class="pager-kicker">← 上一篇</span><strong>{esc(label)}</strong></a>')
+    else:
+        parts.append('<span></span>')
+    if next_p:
+        url = href_from(page, page_path(next_p))
+        label = pages[next_p]["title"]
+        parts.append(f'<a class="pager-card next" href="{esc(url)}"><span class="pager-kicker">下一篇 →</span><strong>{esc(label)}</strong></a>')
+    parts.append("</nav>")
+    return "".join(parts)
+
+def render_hero(pages):
+    chapter_count = len([p for p in pages if p.startswith("docs/") and "/platforms/" not in p])
+    total_pages = len(pages)
+    routes = [
+        ("7 天实战路线", "从目录权限、3-2-1 备份、挂载到 AI 只读接入的每日清单", "docs/27-seven-day-playbook.html", "M4 6h16M4 12h16M4 18h10"),
+        ("100 种 NAS 玩法", "覆盖家庭影音、开发者归档、AI Agent、自动化与 Homelab", "docs/25-100-nas-plays.html", "M4 5h7v6H4zm9 0h7v6h-7zM4 13h7v6H4zm9 0h7v6h-7z"),
+        ("AI Agent & MCP 接入", "让 Codex / Claude Code / WorkBuddy 安全检索并调用 NAS", "docs/08-ai-agent-nas.html", "M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zm0 9l8-4.5M12 12v9M12 12L4 7.5"),
+        ("极空间官方 Skill", "极空间 Z2 Pro 实测、官方 Skill 安装、OAuth 与权限验收", "docs/26-zspace-agent-skill.html", "M12 2l3 7h7l-5.5 4.2L18.5 21 12 16.5 5.5 21l2-7.8L2 9h7l3-7z"),
+        ("GitHub + Mac + NAS", "活跃分支放本机 SSD，归档校验放 NAS，拒绝 SMB 写坏仓库", "docs/09-github-mac-nas-workflow.html", "M7 7h10v10H7zM3 12h4m10 0h4M12 3v4m0 10v4"),
+        ("安全基线与容灾", "零公网裸奔、最小权限、3-2-1 备份与真实恢复演练标准", "docs/06-security.html", "M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"),
+    ]
+    platforms = [
+        ("极空间 ZSpace", "docs/platforms/zspace.html"),
+        ("Synology DSM", "docs/platforms/synology.html"),
+        ("QNAP", "docs/platforms/qnap.html"),
+        ("TrueNAS SCALE", "docs/platforms/truenas.html"),
+        ("Unraid", "docs/platforms/unraid.html"),
+        ("飞牛 fnOS", "docs/platforms/fnos.html"),
+        ("UGREEN 绿联", "docs/platforms/ugreen.html"),
+        ("自组 Linux NAS", "docs/platforms/linux-nas.html"),
+    ]
+    route_cards = "".join(
+        f'<a class="route" href="{esc(link)}">'
+        f'<span class="route-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{icon}"/></svg></span>'
+        f'<strong>{esc(name)}</strong><span>{esc(desc)}</span><span class="arrow">阅读指南 →</span></a>'
+        for name, desc, link, icon in routes
+    )
+    platform_pills = "".join(
+        f'<a class="platform-pill" href="{esc(link)}">{esc(name)}</a>'
+        for name, link in platforms
+    )
+    return (
+        '<section class="hero">'
+        '<div class="eyebrow"><span class="live-dot" aria-hidden="true"></span>OPEN KNOWLEDGE · PRIVATE DATA CENTER · MIT</div>'
+        '<h1>NAS，不只是硬盘。</h1>'
+        '<p class="hero-lead">把文件、照片、代码、Docker、知识库和 AI Agent 连接成清晰可控的私有数据中心——开源、实测驱动、零厂商绑定。</p>'
+        '<div class="actions">'
+        '<a class="primary" href="docs/27-seven-day-playbook.html">从 7 天实战路线开始 →</a>'
+        '<a class="secondary" href="docs/25-100-nas-plays.html">浏览 100 种玩法</a>'
+        f'<a class="ghost" href="{REPO}">GitHub 源码</a>'
+        '</div>'
+        '<div class="metrics">'
+        f'<div class="metric"><b>{chapter_count}</b><span>篇系统章节</span></div>'
+        '<div class="metric"><b>100</b><span>种实用玩法</span></div>'
+        '<div class="metric"><b>8</b><span>大主流平台</span></div>'
+        f'<div class="metric"><b>{total_pages}</b><span>全站可检索页面</span></div>'
+        '</div>'
+        '</section>'
+        '<section class="routes" aria-label="核心学习路径">' + route_cards + '</section>'
+        '<section class="platform-strip" aria-label="覆盖的主流 NAS 平台">'
+        '<span class="strip-label">按平台直达</span>'
+        '<div class="strip-pills">' + platform_pills + '</div>'
+        '</section>'
+    )
+
+def layout(source, entry, pages, order):
     page = page_path(source)
     root = href_from(page, ".")
-    prefix = "" if root == "." else root+"/"
+    prefix = "" if root == "." else root + "/"
     title = entry["title"]
+    page_title = title if source == "README.md" else f"{title} | FreeNAS"
     canonical = SITE + ("" if page == "index.html" else quote(page, safe="/"))
+    meta_desc = DEFAULT_DESC if source == "README.md" else entry["description"]
     body = MD.renderer.render(entry["tokens"], MD.options, {})
-    hero = ""
-    if source == "README.md":
-        items = [
-            ("7 天实战", "从备份、挂载到 AI 只读接入", "docs/27-seven-day-playbook.html"),
-            ("100 种玩法", "家庭、开发者、AI Agent 与运维", "docs/25-100-nas-plays.html"),
-            ("极空间 Skill", "官方安装、OAuth 与权限验收", "docs/26-zspace-agent-skill.html"),
-            ("代码归档", "GitHub、Mac、NAS 的可靠分工", "docs/09-github-mac-nas-workflow.html")]
-        hero = '<section class="hero"><span class="eyebrow">OPEN KNOWLEDGE · PRIVATE DATA</span><h1>NAS，不只是硬盘。</h1><p>把文件、代码、知识库和 AI Agent 连接起来，构建自己的私人数据中心。</p><div class="actions"><a class="primary" href="docs/27-seven-day-playbook.html">从 7 天路线开始</a><a href="'+REPO+'">GitHub 源码</a></div><div class="metrics"><span><b>100</b> 种玩法</span><span><b>8</b> 个平台</span><span><b>AI</b> Agent 实战</span></div></section><section class="routes" aria-label="快速入口">'
-        for name, desc, link in items:
-            hero += '<a class="route" href="'+esc(link)+'"><strong>'+esc(name)+'</strong><span>'+esc(desc)+'</span><span class="arrow">阅读指南 →</span></a>'
-        hero += "</section>"
-    return """<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="FreeNAS：AI 时代的 NAS 私有数据中心开源实战手册，AI 酋长 Andy 维护。">
-<meta name="theme-color" content="#f6f7fa"><title>"""+esc(title)+""" | FreeNAS</title>
-<link rel="canonical" href=\""""+esc(canonical)+"""\"><link rel="stylesheet" href=\""""+esc(prefix)+"""site/style.css">
-<script defer src=\""""+esc(prefix)+"""site/app.js"></script></head>
-<body data-root=\""""+esc(prefix)+"""\"><a class="skip" href="#content">跳至正文</a>
-<header class="top"><a class="wordmark" href=\""""+esc(prefix)+"""index.html">FreeNAS <small>by AI 酋长 Andy</small></a>
-<nav aria-label="品牌与项目"><a href="https://metaver.vip/">个人官网</a><a href=\""""+REPO+"""\">GitHub</a><button type="button" data-copy="AIPMAndy">微信 AIPMAndy · 复制</button></nav></header>
-<div class="shell"><aside><details open><summary>知识地图</summary><div class="navlinks">"""+nav(page,pages)+"""</div></details></aside>
-<main id="content"><section class="searchbox"><label for="search">搜索全站文档</label><input type="search" id="search" placeholder="例如：SMB、极空间、AI Agent、备份"><div id="results" aria-live="polite"></div><noscript>搜索需要 JavaScript，左侧知识地图及正文不需要。</noscript></section>
-"""+hero+"""<article>"""+body+"""</article>
-<footer class="author"><strong>AI 酋长 Andy</strong><p>AI 产品化、开源实战与 AI 醒觉社。文档免费阅读；交流 NAS、AI 工作流与企业落地，微信备注 FreeNAS。</p><div class="actions"><a class="primary" href="https://metaver.vip/">访问个人官网</a><button data-copy="AIPMAndy" type="button">复制微信 AIPMAndy</button><a href="https://kb.metaver.vip/">醒觉知识库</a></div><small>独立开源知识库 · MIT · 非厂商官方项目</small><p id="copy-status" aria-live="polite"></p></footer>
-</main></div></body></html>"""
+    toc_html = render_toc(entry)
+    has_toc = bool(toc_html)
+    hero = render_hero(pages) if source == "README.md" else ""
+    edit_url = f"{REPO}/blob/main/{quote(source, safe='/')}"
+
+    doc_meta = ""
+    if source != "README.md":
+        doc_meta = (
+            '<div class="doc-meta">'
+            f'<nav class="breadcrumbs" aria-label="面包屑导航"><a href="{esc(prefix)}index.html">首页</a>'
+            f'<span aria-hidden="true">/</span><span>{esc(entry["category"])}</span></nav>'
+            '<div class="doc-stats">'
+            f'<span class="stat-pill">约 {entry["minutes"]} 分钟阅读</span>'
+            f'<a class="edit-link" href="{esc(edit_url)}" target="_blank" rel="noopener">在 GitHub 查看源码 ↗</a>'
+            '</div></div>'
+        )
+
+    article_cls = "doc-article is-home" if source == "README.md" else "doc-article"
+    shell_cls = "shell has-toc" if has_toc else "shell"
+    pager = render_pager(source, page, pages, order)
+
+    brand_svg = (
+        '<svg class="brand-mark" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true">'
+        '<rect width="64" height="64" rx="15" fill="currentColor" opacity="0.12"/>'
+        '<rect x="13" y="15" width="38" height="9" rx="3" fill="currentColor"/>'
+        '<rect x="13" y="28" width="38" height="9" rx="3" fill="currentColor" opacity="0.82"/>'
+        '<rect x="13" y="41" width="38" height="9" rx="3" fill="currentColor" opacity="0.64"/>'
+        '</svg>'
+    )
+    theme_init = (
+        "<script>(function(){try{var t=localStorage.getItem('freenas-theme');"
+        "if(!t){t=window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';}"
+        "document.documentElement.dataset.theme=t;}catch(e){}})();</script>"
+    )
+
+    return f"""<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="{esc(meta_desc)}">
+<meta name="theme-color" content="#f7f8fb">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FreeNAS · AI 酋长 Andy">
+<meta property="og:title" content="{esc(page_title)}">
+<meta property="og:description" content="{esc(meta_desc)}">
+<meta property="og:url" content="{esc(canonical)}">
+<title>{esc(page_title)}</title>
+<link rel="icon" type="image/svg+xml" href="{esc(prefix)}site/favicon.svg">
+<link rel="canonical" href="{esc(canonical)}">
+<link rel="stylesheet" href="{esc(prefix)}site/style.css">
+{theme_init}
+<script defer src="{esc(prefix)}site/app.js"></script>
+</head>
+<body data-root="{esc(prefix)}">
+<div class="progress-bar" id="fn-progress" aria-hidden="true"></div>
+<a class="skip" href="#fn-content">跳至正文</a>
+<header class="top">
+  <a class="wordmark" href="{esc(prefix)}index.html">{brand_svg}<span><b>FreeNAS</b><small>AI 时代 NAS 实战 · by AI 酋长 Andy</small></span></a>
+  <nav aria-label="品牌与项目">
+    <a href="{WEBSITE}">个人官网</a>
+    <a href="{COMPANY_SITE}">星觉科技</a>
+    <a href="{REPO}">GitHub</a>
+    <button type="button" class="wechat-btn" data-copy="{CONTACT}">微信 {CONTACT} · 复制</button>
+    <button type="button" class="theme-btn" id="fn-theme-toggle" aria-label="切换深浅色模式" title="切换深浅色模式">☾</button>
+  </nav>
+</header>
+<div class="{shell_cls}">
+  <aside class="sidebar" aria-label="全站知识地图">
+    <details id="fn-nav-details" open>
+      <summary>知识地图（{len(pages)} 篇）</summary>
+      <div class="navlinks">{nav(page, pages)}</div>
+    </details>
+  </aside>
+  <main id="fn-content">
+    <section class="searchbox" aria-label="站内搜索">
+      <div class="search-head">
+        <label for="fn-search">搜索全站文档</label>
+        <span class="kbd-hint">快捷键 <kbd>/</kbd> 或 <kbd>⌘K</kbd></span>
+      </div>
+      <div class="search-input-wrap">
+        <input type="search" id="fn-search" placeholder="输入关键词：SMB、极空间、AI Agent、3-2-1 备份、Docker..." autocomplete="off">
+        <button type="button" id="fn-search-clear" class="search-clear" hidden aria-label="清空搜索">×</button>
+      </div>
+      <div id="fn-results" aria-live="polite"></div>
+      <noscript>搜索需要 JavaScript，左侧知识地图及正文可离线直接阅读。</noscript>
+    </section>
+    {hero}
+    {doc_meta}
+    <article class="{article_cls}">{body}</article>
+    {pager}
+    <footer class="author">
+      <div class="author-head">
+        <strong>AI 酋长 Andy · 星觉科技</strong>
+        <span class="author-badge">免费开源 · MIT</span>
+      </div>
+      <p>面向企业做 AI + IP 获客，面向个人做高管 AI 陪跑，并把一线实战开源成免费中文手册。文档全部免费阅读，无需加微信；交流 NAS、AI 工作流与合作，微信备注 <code>FreeNAS</code>。</p>
+      <div class="actions">
+        <a class="primary" href="{WEBSITE}">个人官网 metaver.vip</a>
+        <a class="secondary" href="{COMPANY_SITE}">公司官网 www.a6no1.cn</a>
+        <button data-copy="{CONTACT}" type="button">复制微信 {CONTACT}</button>
+        <a class="ghost" href="{KB_SITE}">醒觉知识库</a>
+        <a class="ghost" href="{REPO}">GitHub 仓库</a>
+      </div>
+      <small>独立开源知识库 · 非旧版 FreeNAS 系统 · 不隶属于任何 NAS 硬件或系统厂商</small>
+      <p id="fn-copy-status" aria-live="polite"></p>
+    </footer>
+  </main>
+  {toc_html}
+</div>
+<button type="button" id="fn-backtop" class="backtop" hidden aria-label="返回顶部" title="返回顶部">↑</button>
+<div id="fn-toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>"""
 
 def build(out):
     out = out.resolve()
@@ -165,20 +435,31 @@ def build(out):
     for p, entry in pages.items():
         resolve_links(p, entry, pages, errors)
     if errors:
-        raise ValueError("Invalid internal links: "+repr(errors))
+        raise ValueError("Invalid internal links: " + repr(errors))
+    order = ordered_reading_list(pages)
     index = []
     for p, entry in pages.items():
         page = page_path(p)
         dest = out / page
         dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_text(layout(p, entry, pages), encoding="utf-8")
-        index.append({"url": page, "title": entry["title"], "text": entry["raw"]})
+        dest.write_text(layout(p, entry, pages, order), encoding="utf-8")
+        index.append({
+            "url": page,
+            "title": entry["title"],
+            "category": entry["category"],
+            "text": entry["plain"],
+        })
     shutil.copytree(ROOT / "site", out / "site")
     shutil.copy2(ROOT / "llms.txt", out / "llms.txt")
     (out / "search-index.json").write_text(json.dumps(index, ensure_ascii=False), encoding="utf-8")
     (out / ".nojekyll").touch()
-    (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join("<url><loc>"+esc(SITE+quote(e["url"],safe="/"))+"</loc></url>" for e in index)+"</urlset>", encoding="utf-8")
-    print("Built",len(index),"pages; Markdown internal links checked.")
+    (out / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        + "".join("<url><loc>" + esc(SITE + quote(e["url"], safe="/")) + "</loc></url>" for e in index)
+        + "</urlset>",
+        encoding="utf-8",
+    )
+    print("Built", len(index), "pages; Markdown internal links checked.")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

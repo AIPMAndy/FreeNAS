@@ -1,14 +1,26 @@
 # FreeNAS — AI 时代的 NAS 私有数据中心实战手册
 
-> AIPMAndy 的独立开源 NAS 知识库，不是旧版 FreeNAS 操作系统。覆盖存储、备份、Docker、AI Agent、代码协作和 100 种 NAS 用途。内容含建议、官方资料和历史实测，不能混淆其验证等级。
+> AIPMAndy 维护的独立开源 NAS 实战知识库，不是旧版 FreeNAS 操作系统，也不隶属于任何硬件或系统厂商。系统覆盖选购、存储、3-2-1 备份容灾、安全基线、Docker 自托管、AI Agent / MCP / Skill 接入、GitHub + Mac + NAS 代码协作、8 大主流平台与 100 种 NAS 玩法。内容区分官方资料、实测记录与建议，不混淆验证等级。
 
-作者：AI 酋长 Andy；官网 https://metaver.vip/；微信 AIPMAndy（备注 FreeNAS）；许可证 MIT。
+- 在线文档站：https://aipmandy.github.io/FreeNAS/
+- GitHub 仓库：https://github.com/AIPMAndy/FreeNAS
+- 作者：AI 酋长 Andy · 星觉科技
+- 个人官网：https://metaver.vip/
+- 公司官网：https://www.a6no1.cn/
+- AI 醒觉知识库：https://kb.metaver.vip/
+- 微信：AIPMAndy（备注 FreeNAS）
+- 许可证：MIT
 
 ## 核心入口
-- [完整手册](https://github.com/AIPMAndy/FreeNAS)
-- [AI Agent 与 NAS](https://github.com/AIPMAndy/FreeNAS/blob/main/docs/08-ai-agent-nas.md)
-- [官方极空间 Skill 实战](https://github.com/AIPMAndy/FreeNAS/blob/main/docs/26-zspace-agent-skill.md)
-- [代码协作](https://github.com/AIPMAndy/FreeNAS/blob/main/docs/09-github-mac-nas-workflow.md)
-- [100 种玩法](https://github.com/AIPMAndy/FreeNAS/blob/main/docs/25-100-nas-plays.md)
-- [7 天实战路线](https://github.com/AIPMAndy/FreeNAS/blob/main/docs/27-seven-day-playbook.md)
-- [审核台账](https://github.com/AIPMAndy/FreeNAS/blob/main/docs/28-adversarial-review.md)
+- [在线文档首页](https://aipmandy.github.io/FreeNAS/)
+- [完整中文手册（GitHub）](https://github.com/AIPMAndy/FreeNAS)
+- [7 天把 NAS 变成生产力基础设施](https://aipmandy.github.io/FreeNAS/docs/27-seven-day-playbook.html)
+- [AI 时代 NAS 四层架构](https://aipmandy.github.io/FreeNAS/docs/03-ai-era-architecture.html)
+- [AI Agent、MCP、Skill 与 NAS](https://aipmandy.github.io/FreeNAS/docs/08-ai-agent-nas.html)
+- [GitHub、Mac 与 NAS 代码协作](https://aipmandy.github.io/FreeNAS/docs/09-github-mac-nas-workflow.html)
+- [NAS 安全基线](https://aipmandy.github.io/FreeNAS/docs/06-security.html)
+- [极空间 Z2 Pro 实战](https://aipmandy.github.io/FreeNAS/docs/12-zspace-z2-pro.html)
+- [极空间官方 Agent Skill 接入](https://aipmandy.github.io/FreeNAS/docs/26-zspace-agent-skill.html)
+- [NAS 的 100 种玩法](https://aipmandy.github.io/FreeNAS/docs/25-100-nas-plays.html)
+- [8 大平台专项指南](https://aipmandy.github.io/FreeNAS/docs/platforms/README.html)
+- [对抗式审核台账](https://aipmandy.github.io/FreeNAS/docs/28-adversarial-review.html)
