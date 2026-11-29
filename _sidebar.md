@@ -31,4 +31,5 @@
   * [Homelab 实验清单](docs/22-homelab-projects.md)
   * [灾难恢复实验室](docs/23-disaster-recovery-lab.md)
   * [性能基准测试](docs/24-performance-benchmark.md)
+  * [NAS 100 种玩法](docs/25-100-nas-plays.md)
   * [配置示例](examples/README.md)
