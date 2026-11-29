@@ -10,7 +10,7 @@
   <strong>Store your data. Run your services. Connect your agents. Own your digital infrastructure.</strong>
 </p>
 
-[中文文档](#从这里开始) · [AI 时代架构](docs/03-ai-era-architecture.md) · [AI Agent 接入](docs/08-ai-agent-nas.md) · [极空间 Z2 Pro 实战](docs/12-zspace-z2-pro.md) · [安全基线](docs/06-security.md) · [完整目录](#完整知识地图)
+[中文文档](#从这里开始) · [在线文档（启用 Pages 后）](https://aipmandy.github.io/FreeNAS/) · [AI 时代架构](docs/03-ai-era-architecture.md) · [AI Agent 接入](docs/08-ai-agent-nas.md) · [极空间 Z2 Pro 实战](docs/12-zspace-z2-pro.md) · [安全基线](docs/06-security.md) · [完整目录](#完整知识地图)
 
 ---
 
@@ -120,6 +120,15 @@ AI 时代，NAS 的价值正在变化：
 - [18 · 部署模板与检查清单](docs/18-templates-and-checklists.md)
 - [19 · 术语表与概念解释](docs/19-glossary.md)
 - [20 · 官方资料、项目与参考来源](docs/20-sources-and-references.md)
+
+### F. 平台专项与进阶实战
+- [多品牌平台实战指南](docs/platforms/README.md)
+- [自托管应用部署配方](docs/21-application-recipes.md)
+- [40 个 NAS Homelab 实验](docs/22-homelab-projects.md)
+- [灾难恢复实验室](docs/23-disaster-recovery-lab.md)
+- [性能测试与基准记录](docs/24-performance-benchmark.md)
+- [配置示例与脚本](examples/README.md)
+- [GitHub 项目归档到 NAS 脚本](scripts/archive-git-to-nas.sh)
 
 ## 覆盖的平台
 
