@@ -32,7 +32,7 @@ Z2 Pro 官方页面还列出：
 
 ZDR 是极空间自己的存储方案名称，不应直接等同于 RAID 1、RAID 5 或 ZFS RAIDZ。扩容、换盘和重建前要阅读设备当前版本的官方说明，并确保有独立备份。
 
-官方规格和功能说明：[Z2 Pro 产品页](https://www.zspace.cn/z2pro/)
+官方规格核对日期：2026-11-29。官方规格和功能说明：[Z2 Pro 产品页](https://www.zspace.cn/z2pro/)
 
 ## 3. 适合承担的工作
 
@@ -65,7 +65,7 @@ ZDR 是极空间自己的存储方案名称，不应直接等同于 RAID 1、RAI
 | 下载任务 | 可用 | 控制并发和磁盘写入 |
 | Vaultwarden | 可评估 | 轻量，但安全和恢复要求高 |
 | Paperless-ngx | 谨慎 | OCR / 数据库会消耗 CPU 和 RAM |
-| Immich | 谨慎 | 官方当前最低 6GB RAM、推荐 8GB；4GB 环境要关闭机器学习并充分测试 |
+| Immich | 谨慎 | 官方推荐 8GB、常规最低 6GB；允许 4GB 关闭机器学习，但本机完整部署仍待验证 |
 | Jellyfin | 按格式实测 | 是否转码取决于解码器、硬件和容器设备映射 |
 | Qdrant / 向量库 | 不建议默认部署 | 索引和内存需求随数据量增长 |
 | Ollama / 大模型 | 不建议作为主力 | 内存和算力不足以支撑通用生产体验 |
@@ -128,6 +128,9 @@ Mac 本地 SSD 工作区
 
 ### 极空间官方 Skill
 
+[官方下载安装与只读验收](26-zspace-agent-skill.md)。
+
+
 历史记录显示，2026-11-16 已安装极空间官方 Skill v0.3.11，并完成 OAuth 连接和只读状态检查。凭证保存在 macOS Keychain。此为历史验收记录；当前状态、版本和授权必须在实际使用前重新检查。
 
 ### Vaultwarden 迁移
@@ -161,3 +164,8 @@ Andy 的视频项目曾指定 NAS 为素材与工作成果的长期归档位置�
 - [极空间官方常见问题](https://m.zspace.cn/software/qa.html)
 - [极空间 WorkBuddy 连接器](https://www.npmjs.com/package/@zenithspace/nas-connector)
 - [zspace-cli（第三方社区项目）](https://pypi.org/project/zspace-cli/)
+
+<!-- andy-contact:start -->
+---
+**作者：AI 酋长 Andy** · [个人官网 metaver.vip](https://metaver.vip/) · 微信：`AIPMAndy`（备注 FreeNAS） · [更多开源项目](https://github.com/AIPMAndy)
+<!-- andy-contact:end -->

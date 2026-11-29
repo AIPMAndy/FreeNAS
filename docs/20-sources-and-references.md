@@ -4,6 +4,9 @@
 
 ## 极空间 ZSpace
 
+- [官方 Agent Skill 下载与安装](https://download.zspace.cn/) — 2026-11-29 核对官方通用 Skill 及安装说明。
+- [官方 9 月升级公告（2026-10-28）](https://www.sina.cn/news/detail/5359099734919197.html) — 官方认证账号发布，Skill、WorkBuddy、Zeno 与远程挂载更新。
+
 - [极空间官网](https://www.zspace.cn/)
 - [Z2 Pro 官方规格](https://www.zspace.cn/z2pro/)
 - [官方帮助中心](https://www.zspace.cn/help/index-video.html?cid=10000)
@@ -47,6 +50,10 @@
 
 ## Docker 与网络
 
+- [Git archive 文档](https://git-scm.com/docs/git-archive) — 归档树、export-ignore 与格式边界。
+- [GitHub Secret scanning](https://docs.github.com/en/code-security/concepts/secret-security/secret-scanning) — 凭证泄露处理。
+- [GitHub Pages 发布源](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+
 - [Docker Docs](https://docs.docker.com/)
 - [Docker Compose](https://docs.docker.com/compose/)
 - [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/)
@@ -82,3 +89,8 @@
 - 对可能变化的功能注明查询日期。
 - 价格、型号、固件和软件版本必须实时核对。
 - 有争议的兼容性结论标记为「待验证」，不要用猜测填补空白。
+
+<!-- andy-contact:start -->
+---
+**作者：AI 酋长 Andy** · [个人官网 metaver.vip](https://metaver.vip/) · 微信：`AIPMAndy`（备注 FreeNAS） · [更多开源项目](https://github.com/AIPMAndy)
+<!-- andy-contact:end -->

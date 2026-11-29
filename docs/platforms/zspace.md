@@ -76,6 +76,9 @@ Z2 Pro 的 4GB 内存适合轻量服务，不适合默认运行大量数据库�
 
 ## 7. AI Agent 接入
 
+- [官方 Skill 下载安装入口](https://download.zspace.cn/)
+- [完整接入与验证操作手册](../26-zspace-agent-skill.md)
+
 可研究的接入路径：
 - 极空间官方 Skill。
 - WorkBuddy 连接器。
@@ -112,3 +115,8 @@ Z2 Pro 的 4GB 内存适合轻量服务，不适合默认运行大量数据库�
 - Docker 镜像拉不下来：检查架构、仓库、网络和镜像标签。
 - 容器数据丢失：检查卷映射是否持久化。
 - NAS 变慢：检查下载、重建、索引、转码和容器内存。
+
+<!-- andy-contact:start -->
+---
+**作者：AI 酋长 Andy** · [个人官网 metaver.vip](https://metaver.vip/) · 微信：`AIPMAndy`（备注 FreeNAS） · [更多开源项目](https://github.com/AIPMAndy)
+<!-- andy-contact:end -->

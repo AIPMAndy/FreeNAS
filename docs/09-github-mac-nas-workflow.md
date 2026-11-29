@@ -54,12 +54,14 @@ git status --short
 git rev-parse HEAD
 git log -1 --oneline
 
-# 生成源码归档（排除 Git 历史、密钥、缓存）
+# 仅归档已提交树；先人工审查所有被跟踪的文件与密钥
 git archive --format=tar.gz --output=project-source.tar.gz HEAD
 
 # 计算校验和
 shasum -a 256 project-source.tar.gz
 ~~~
+
+Git archive 不会自动排除已提交的密钥或缓存；export-ignore 也可能省略已跟踪文件。Git LFS 对象、子模块、未提交文件和 Git 历史需另行备份。归档私有代码只能写到已授权、非公开共享，并按数据分级加密。
 
 将归档、README、提交 SHA、版本号和校验和一起放到 NAS。若需要完整 Git 历史，另做 Git bundle 或镜像仓库归档。
 
@@ -107,11 +109,11 @@ bash scripts/archive-git-to-nas.sh /path/to/repository /Volumes/YourNAS Projects
 - 不删除源文件和旧归档。
 - Git submodule 内容不会被 git archive 自动包含，需单独归档或初始化后处理。
 
-脚本已经通过 bash -n 语法检查，并在临时 Git 仓库中完成归档与 SHA256 manifest 测试。实际 NAS 挂载路径和权限仍需在你的设备上验证。
+脚本属于源码归档工具，不是完整 Git 灾备工具。真实 SMB/NFS 断线、权限与恢复需在目标设备的测试目录验证。测试状态以仓库 CI 和审核台账为准。
 
 ## 8. 不要备份什么
 
-默认排除：
+归档前检查并主动排除（Git 不会自动替你排除已提交内容）：
 - .env 和密钥文件。
 - SSH 私钥、云凭证、OAuth Token。
 - 浏览器 Cookie 和会话数据。
@@ -126,3 +128,8 @@ bash scripts/archive-git-to-nas.sh /path/to/repository /Volumes/YourNAS Projects
 - [Git 官方文档](https://git-scm.com/doc)
 - [GitHub Docs](https://docs.github.com/)
 - [Git worktree 文档](https://git-scm.com/docs/git-worktree)
+
+<!-- andy-contact:start -->
+---
+**作者：AI 酋长 Andy** · [个人官网 metaver.vip](https://metaver.vip/) · 微信：`AIPMAndy`（备注 FreeNAS） · [更多开源项目](https://github.com/AIPMAndy)
+<!-- andy-contact:end -->

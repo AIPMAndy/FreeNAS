@@ -2,6 +2,27 @@
 
 > 这是一张探索地图，不是要求把 100 个服务全部装进一台 NAS。按实际问题选择，先保证数据安全，再增加服务。
 
+## 从 100 个选项挑出真正有用的 10 个
+
+以下为优先实施的候选，不代表每台设备均已实测。耗时为首次配置的规划量级，不含大数据传输。
+
+| 玩法编号 | 先做什么 | 验收 | 资源 / 风险 | 深入 |
+| --- | --- | --- | --- | --- |
+| 2 手机备份 | 选一个相册，上传原图 | 随机恢复 10 张 | 低 / 隐私 | [家庭场景](13-home-media-and-team.md) |
+| 5 SMB | 给专用账号授权一个目录 | 正常读写，越权失败 | 低 / 权限 | [存储设计](02-storage-design.md) |
+| 98 备份 | 独立目标保留历史版本 | 隔离恢复且校验 | 中 / 存储成本 | [备份](05-backup-and-disaster-recovery.md) |
+| 58 代码归档 | 从本地 Git 创建已提交快照 | SHA256 与提交匹配 | 低 / 密钥 | [代码工作流](09-github-mac-nas-workflow.md) |
+| 32 视频生产 | NAS 放素材，本地 SSD 放工作区 | 拔网后不会误写原目录 | 中 / 断网 | [性能](14-performance-and-capacity.md) |
+| 66 Agent 接入 | 官方 Skill + 只读测试账号 | 未授权目录不可读 | 低 / 越权 | [Skill 实战](26-zspace-agent-skill.md) |
+| 73 PDF 搜索 | 选 20 份非敏感文档 | 答案返回原文件页码 | 中 / OCR | [RAG](16-ai-knowledge-and-rag.md) |
+| 36 密码库 | 先在测试环境部署 | 加密备份隔离恢复 | 低算力 / 高敏感 | [部署配方](21-application-recipes.md) |
+| 86 VPN | 加入私有组网 | 公网 SMB 不开放 | 低 / 网络 | [远程访问](04-networking-and-remote-access.md) |
+| 95 健康巡检 | 设置容量、备份年龄告警 | 模拟异常触发通知 | 低 / 误报 | [自动化](17-automation-workflows.md) |
+
+资源敏感型场景（4GB ARM NAS）：优先文件、备份、只读 Agent、轻量服务；OCR、视频、向量库和推理分配给 Mac 或其他计算节点。下载和媒体使用合法授权资源。
+
+[按 7 天逐步实施](27-seven-day-playbook.md)。
+
 ## A. 文件与数据管理（1–15）
 
 1. 家庭统一文件中心：合同、票据、说明书和重要资料。
@@ -140,3 +161,8 @@
 - 第四阶段：自动化写入、项目编排和多 Agent 协作。
 
 **NAS 的价值不是跑满 100 个应用，而是让最重要的 5–10 个工作流稳定运行。**
+
+<!-- andy-contact:start -->
+---
+**作者：AI 酋长 Andy** · [个人官网 metaver.vip](https://metaver.vip/) · 微信：`AIPMAndy`（备注 FreeNAS） · [更多开源项目](https://github.com/AIPMAndy)
+<!-- andy-contact:end -->

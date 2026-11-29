@@ -6,13 +6,15 @@
 
 > FreeNAS 是本仓库的项目名称，指 AIPMAndy 维护的 NAS 实战知识库；本项目不是旧版 FreeNAS 操作系统，也不隶属于 iXsystems、TrueNAS、Synology、QNAP、极空间或其他硬件厂商。
 
-<p align="center">
-  <strong>Store your data. Run your services. Connect your agents. Own your digital infrastructure.</strong>
-</p>
+**Store your data. Run your services. Connect your agents. Own your digital infrastructure.**
 
 [中文文档](#从这里开始) · [在线文档（启用 Pages 后）](https://aipmandy.github.io/FreeNAS/) · [AI 时代架构](docs/03-ai-era-architecture.md) · [AI Agent 接入](docs/08-ai-agent-nas.md) · [极空间 Z2 Pro 实战](docs/12-zspace-z2-pro.md) · [安全基线](docs/06-security.md) · [完整目录](#完整知识地图)
 
 ---
+
+**作者：AI 酋长 Andy** · [个人官网](https://metaver.vip/) · 微信 **AIPMAndy**（备注 FreeNAS） · [AI 醒觉知识库](https://kb.metaver.vip/)
+
+[7 天实战路线](docs/27-seven-day-playbook.md) · [极空间官方 Skill 接入教程](docs/26-zspace-agent-skill.md) · [100 种玩法](docs/25-100-nas-plays.md) · [对抗式审核台账](docs/28-adversarial-review.md)
 
 ## 这不是一本普通 NAS 说明书
 
@@ -122,6 +124,10 @@ AI 时代，NAS 的价值正在变化：
 - [20 · 官方资料、项目与参考来源](docs/20-sources-and-references.md)
 
 ### F. 平台专项与进阶实战
+- [极空间官方 Agent Skill：安装、授权、验收](docs/26-zspace-agent-skill.md)
+- [7 天把 NAS 变成生产力基础设施](docs/27-seven-day-playbook.md)
+- [对抗式审核台账](docs/28-adversarial-review.md)
+- [English overview](README.en.md)
 - [多品牌平台实战指南](docs/platforms/README.md)
 - [自托管应用部署配方](docs/21-application-recipes.md)
 - [40 个 NAS Homelab 实验](docs/22-homelab-projects.md)
@@ -169,6 +175,8 @@ AI 时代，NAS 的价值正在变化：
 完整说明见 [安全基线](docs/06-security.md) 与 [备份恢复](docs/05-backup-and-disaster-recovery.md)。
 
 ## 项目质量标准
+
+**验证标记：** 官方文档已核对 ≠ 目标机型实测；示例配置 ≠ 已部署服务；归档成功 ≠ 可恢复备份。每个实测案例应记录版本、结果及限制。
 
 每个教程尽量包含：
 

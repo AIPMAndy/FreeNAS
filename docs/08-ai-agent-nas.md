@@ -27,6 +27,8 @@ NAS 与 Agent 连接有多种方式：
 - [极空间帮助中心](https://www.zspace.cn/help/index-video.html?cid=10000)
 - [极空间 WorkBuddy 连接器包](https://www.npmjs.com/package/@zenithspace/nas-connector)
 
+完整官方安装与权限验证见 [极空间 Agent Skill 实战](26-zspace-agent-skill.md)。
+
 ### 第三方社区工具
 
 - [zspace-cli on PyPI](https://pypi.org/project/zspace-cli/)：社区开发的极空间命令行 / Agent 工具。不是因为包名或功能就代表厂商官方。安装前核对发布者、源码、版本、权限和凭证存储方式。
@@ -106,17 +108,21 @@ Agent 读取的 README、PDF、网页、代码注释、脚本和 issue 都是数
 
 ## 8. WorkBuddy Connector：工具清单与凭证风险
 
-公开的 npm 包页面对 @zenithspace/nas-connector 描述了 MCP + Skill 接入方式，并列出 41 个工具：26 个只读、12 个写入、3 个高危工具。工具数量和分类属于该包页面所描述的版本状态，更新后可能变化。
+2026-11-29 核对 npm 包版本 2.0.3，包页面描述了 MCP + Skill 接入方式，并列出 41 个工具：26 个只读、12 个写入、3 个高危工具。工具数量和分类属于该包页面所描述的版本状态，更新后可能变化。
 
 同一页面还说明凭证保存在 WorkBuddy 本机目录中的 credentials.json，并设置目录 0700、文件 0600。即使文件权限受限，它仍是本机明文凭证文件，必须：
 - 保护运行 WorkBuddy 的系统账号。
 - 确保磁盘加密和系统登录安全。
 - 不把凭证文件同步到公开云盘或 Git。
 - 不把它放进 NAS 的通用共享目录。
-- 需要备份时使用加密备份，并保护解密密钥。
+- 按包维护者安全建议，将凭证目录排除在云同步和常规备份之外，优先通过重新授权恢复。
 - Token 泄露时先撤销授权，再重新登录。
 
 **来源和身份边界：** npm 包名称带有 @zenithspace 命名空间，并不自动证明发布者、源码仓库或每个版本都属于极空间官方。安装前核对 npm 页面中的 Publisher、Repository、版本、维护状态和依赖。没有核验发布者前，应按第三方连接器审查。
+
+### 网络风险：默认局域网通道不是 HTTPS
+
+该 npm 版本说明 LAN 直连采用 HTTP，令牌可能在局域网链路明文传输。不要在公共 Wi-Fi、陌生网络或不可信局域网使用直连；包文档提供 HTTPS 云端模式（ZSPACE_MODE=cloud），使用前核对当前版本。HTTPS 云端通道仍涉及服务方信任和数据流向。工具注解不是硬性权限边界，必须以实际账号 ACL、授权范围和越权测试为准。
 
 ## 9. 参考资料
 
@@ -124,3 +130,8 @@ Agent 读取的 README、PDF、网页、代码注释、脚本和 issue 都是数
 - [飞牛 fnOS：如何授权 AI Agent 访问 NAS](https://help.fnnas.com/articles/v1/settings/authorize)
 - [极空间官方帮助中心](https://www.zspace.cn/help/index-video.html?cid=10000)
 - [MCP 官方文档](https://modelcontextprotocol.io/docs)
+
+<!-- andy-contact:start -->
+---
+**作者：AI 酋长 Andy** · [个人官网 metaver.vip](https://metaver.vip/) · 微信：`AIPMAndy`（备注 FreeNAS） · [更多开源项目](https://github.com/AIPMAndy)
+<!-- andy-contact:end -->

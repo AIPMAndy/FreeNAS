@@ -33,3 +33,8 @@
   * [性能基准测试](docs/24-performance-benchmark.md)
   * [NAS 100 种玩法](docs/25-100-nas-plays.md)
   * [配置示例](examples/README.md)
+
+  * [官方 Skill 实战](docs/26-zspace-agent-skill.md)
+  * [7 天实战路线](docs/27-seven-day-playbook.md)
+  * [对抗式审核](docs/28-adversarial-review.md)
+  * [作者官网](https://metaver.vip/)
