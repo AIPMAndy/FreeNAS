@@ -89,7 +89,27 @@ shasum -a 256 project-source.tar.gz
 7. 读回关键文件并核对哈希。
 8. 更新项目清单和备份状态。
 
-## 7. 不要备份什么
+## 7. 使用项目归档脚本
+
+仓库提供脚本：scripts/archive-git-to-nas.sh。
+
+在 FreeNAS 仓库根目录运行：
+
+~~~bash
+bash scripts/archive-git-to-nas.sh /path/to/repository /Volumes/YourNAS Projects/GitHub-Archives
+~~~
+
+脚本有几项刻意设置的保护：
+- 要求 NAS 挂载根目录确实处于挂载状态；Mac 检查挂载表，Linux 检查 findmnt。
+- 如果 Git 工作区有未提交或未跟踪文件，直接拒绝执行。
+- 只归档当前 HEAD 已提交内容。
+- 生成 tar.gz 和 SHA256 manifest。
+- 不删除源文件和旧归档。
+- Git submodule 内容不会被 git archive 自动包含，需单独归档或初始化后处理。
+
+脚本已经通过 bash -n 语法检查，并在临时 Git 仓库中完成归档与 SHA256 manifest 测试。实际 NAS 挂载路径和权限仍需在你的设备上验证。
+
+## 8. 不要备份什么
 
 默认排除：
 - .env 和密钥文件。
@@ -101,7 +121,7 @@ shasum -a 256 project-source.tar.gz
 
 但排除前必须确认这些内容可重建。数据库、用户上传内容和独有素材不能因为看起来像缓存就删掉。
 
-## 8. 参考资料
+## 9. 参考资料
 
 - [Git 官方文档](https://git-scm.com/doc)
 - [GitHub Docs](https://docs.github.com/)
