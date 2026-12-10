@@ -16,6 +16,7 @@ REPO = "https://github.com/AIPMAndy/FreeNAS"
 SITE = "https://aipmandy.github.io/FreeNAS/"
 WEBSITE = "https://metaver.vip/"
 COMPANY_SITE = "https://www.a6no1.cn/"
+SERVICES = "https://metaver.vip/services"
 KB_SITE = "https://kb.metaver.vip/"
 CONTACT = "AIPMAndy"
 DEFAULT_DESC = "FreeNAS：AI 时代的 NAS 私有数据中心开源实战手册，29 章覆盖选购、存储、备份、Docker、安全、AI Agent 接入与 100 种玩法，AI 酋长 Andy 维护。"
@@ -312,6 +313,16 @@ def layout(source, entry, pages, order):
     hero = render_hero(pages) if source == "README.md" else ""
     edit_url = f"{REPO}/blob/main/{quote(source, safe='/')}"
 
+    schema = {
+        "@context": "https://schema.org",
+        "@type": "WebPage" if source == "README.md" else "TechArticle",
+        "url": canonical, "name": page_title, "description": meta_desc,
+        "inLanguage": "zh-CN",
+        "author": {"@type": "Person", "name": "AI 酋长 Andy", "url": WEBSITE},
+        "isBasedOn": edit_url,
+    }
+    schema_json = json.dumps(schema, ensure_ascii=False).replace("<", "\\u003c")
+
     doc_meta = ""
     if source != "README.md":
         doc_meta = (
@@ -359,6 +370,7 @@ def layout(source, entry, pages, order):
 <link rel="canonical" href="{esc(canonical)}">
 <link rel="stylesheet" href="{esc(prefix)}site/style.css">
 {theme_init}
+<script type="application/ld+json">{schema_json}</script>
 <script defer src="{esc(prefix)}site/app.js"></script>
 </head>
 <body data-root="{esc(prefix)}">
@@ -368,9 +380,9 @@ def layout(source, entry, pages, order):
   <a class="wordmark" href="{esc(prefix)}index.html">{brand_svg}<span><b>FreeNAS</b><small>AI 时代 NAS 实战 · by AI 酋长 Andy</small></span></a>
   <nav aria-label="品牌与项目">
     <a href="{WEBSITE}">个人官网</a>
-    <a href="{COMPANY_SITE}">星觉科技</a>
+    <a href="{COMPANY_SITE}">公司官网</a>
     <a href="{REPO}">GitHub</a>
-    <button type="button" class="wechat-btn" data-copy="{CONTACT}">微信 {CONTACT} · 复制</button>
+    <span class="wechat-contact"><code>微信 {CONTACT}</code><button type="button" class="wechat-btn" data-copy="{CONTACT}" aria-label="复制微信号 {CONTACT}">复制</button></span>
     <button type="button" class="theme-btn" id="fn-theme-toggle" aria-label="切换深浅色模式" title="切换深浅色模式">☾</button>
   </nav>
 </header>
@@ -405,12 +417,14 @@ def layout(source, entry, pages, order):
       </div>
       <p>面向企业做 AI + IP 获客，面向个人做高管 AI 陪跑，并把一线实战开源成免费中文手册。文档全部免费阅读，无需加微信；交流 NAS、AI 工作流与合作，微信备注 <code>FreeNAS</code>。</p>
       <div class="actions">
-        <a class="primary" href="{WEBSITE}">个人官网 metaver.vip</a>
-        <a class="secondary" href="{COMPANY_SITE}">公司官网 www.a6no1.cn</a>
-        <button data-copy="{CONTACT}" type="button">复制微信 {CONTACT}</button>
+        <a class="ghost" href="{WEBSITE}">个人官网 metaver.vip</a>
+        <a class="ghost" href="{COMPANY_SITE}">公司官网 www.a6no1.cn</a>
+        <a class="ghost" href="{SERVICES}">AI + IP / 陪跑服务</a>
+        <span class="wechat-contact"><code>微信 {CONTACT}</code><button data-copy="{CONTACT}" type="button" aria-label="复制微信号 {CONTACT}">复制</button></span>
         <a class="ghost" href="{KB_SITE}">醒觉知识库</a>
         <a class="ghost" href="{REPO}">GitHub 仓库</a>
       </div>
+      <small><a href="{esc(edit_url)}">本文 Markdown 源文档及版本历史</a> · 来源日期以正文和 Git 历史为准，不将构建日期视为事实核验日期。</small>
       <small>独立开源知识库 · 非旧版 FreeNAS 系统 · 不隶属于任何 NAS 硬件或系统厂商</small>
       <p id="fn-copy-status" aria-live="polite"></p>
     </footer>
@@ -455,10 +469,11 @@ def build(out):
     (out / ".nojekyll").touch()
     (out / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-        + "".join("<url><loc>" + esc(SITE + quote(e["url"], safe="/")) + "</loc></url>" for e in index)
+        + "".join("<url><loc>" + esc(SITE + ("" if e["url"] == "index.html" else quote(e["url"], safe="/"))) + "</loc></url>" for e in index)
         + "</urlset>",
         encoding="utf-8",
     )
+    (out / "robots.txt").write_text("User-agent: *\nAllow: /\nSitemap: " + SITE + "sitemap.xml\n", encoding="utf-8")
     print("Built", len(index), "pages; Markdown internal links checked.")
 
 if __name__ == "__main__":

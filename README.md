@@ -217,6 +217,7 @@ python3 -m http.server 8000 --directory dist
 - 在线文档站：[https://aipmandy.github.io/FreeNAS/](https://aipmandy.github.io/FreeNAS/)
 - 个人官网：[https://metaver.vip/](https://metaver.vip/)
 - 公司官网：[https://www.a6no1.cn/](https://www.a6no1.cn/)
+- AI + IP / 陪跑服务：[https://metaver.vip/services](https://metaver.vip/services)
 - AI 醒觉知识库：[https://kb.metaver.vip/](https://kb.metaver.vip/)
 - GitHub：[https://github.com/AIPMAndy](https://github.com/AIPMAndy) · X：[@AIPMAndy](https://x.com/AIPMAndy)
 - 微信：`AIPMAndy`（交流 NAS、AI 工作流与企业落地，添加时可备注 FreeNAS）

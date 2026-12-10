@@ -1,0 +1,68 @@
+"""Chromium gate: generated docs and published site, no paid API."""
+import argparse
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+
+p = argparse.ArgumentParser()
+p.add_argument("--url", required=True)
+p.add_argument("--out", required=True, type=Path)
+p.add_argument("--baseline", action="store_true")
+args = p.parse_args()
+args.out.mkdir(parents=True, exist_ok=True)
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    for width in (360, 390, 1280):
+        for theme in ("light", "dark"):
+            ctx = browser.new_context(viewport={"width": width, "height": 900},
+                color_scheme=theme, reduced_motion="reduce", has_touch=width < 500,
+                is_mobile=width < 500, permissions=["clipboard-read", "clipboard-write"])
+            page = ctx.new_page()
+            tag = f"{width}-{theme}"
+            page.goto(args.url, wait_until="load")
+            expect(page.locator("html")).to_have_attribute("data-theme", theme)
+            page.screenshot(path=str(args.out / f"{tag}-home.png"), animations="disabled")
+            page.locator("footer.author").scroll_into_view_if_needed()
+            page.locator("footer.author").screenshot(path=str(args.out / f"{tag}-footer.png"), animations="disabled")
+            if not args.baseline:
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), tag
+                footer = page.locator("footer.author")
+                for href in ("https://metaver.vip/", "https://www.a6no1.cn/", "https://metaver.vip/services"):
+                    expect(footer.locator(f'a[href="{href}"]')).to_be_visible()
+                for button in (page.locator(".top [data-copy]"), footer.locator("[data-copy]")):
+                    expect(button).to_be_visible()
+                    assert button.bounding_box()["height"] >= 44
+                    if width < 500:
+                        button.tap()
+                    else:
+                        button.click()
+                    expect(page.locator("#fn-copy-status")).to_contain_text("已复制微信号 AIPMAndy")
+                    assert page.evaluate("navigator.clipboard.readText()") == "AIPMAndy"
+                # Explicit failure must be non-modal and never claim success.
+                page.evaluate("Object.defineProperty(navigator.clipboard, 'writeText', {value: () => Promise.reject(new Error('denied')), configurable: true})")
+                footer.locator("[data-copy]").click()
+                expect(page.locator("#fn-copy-status")).to_contain_text("复制失败")
+                expect(footer.locator(".wechat-contact code")).to_have_text("微信 AIPMAndy")
+                assert footer.locator(".wechat-contact code").evaluate("(el) => getComputedStyle(el).userSelect") == "text"
+                # Use keyboard to enter the contact control (no focus theft).
+                footer.locator("[data-copy]").focus()
+                page.keyboard.press("Shift+Tab")
+                page.keyboard.press("Tab")
+                expect(footer.locator("[data-copy]")).to_be_focused()
+                page.keyboard.press("Enter")
+                expect(footer.locator("[data-copy]")).to_be_focused()
+                # Existing local full-text search + actual linked document.
+                search = page.locator("#fn-search")
+                search.fill("SMB")
+                expect(page.locator(".search-hit").first).to_be_visible()
+                page.keyboard.press("ArrowDown")
+                with page.expect_navigation():
+                    page.keyboard.press("Enter")
+                expect(page.locator("article")).to_be_visible()
+                expect(page.locator("footer.author a[href='https://www.a6no1.cn/']")).to_be_visible()
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), tag
+                assert page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches")
+                page.screenshot(path=str(args.out / f"{tag}-document.png"), animations="disabled")
+                print("PASS", tag, "contact success/failure, keyboard, search navigation, viewport")
+            ctx.close()
+    browser.close()
