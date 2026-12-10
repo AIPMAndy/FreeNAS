@@ -1223,8 +1223,13 @@ input[type="search"]:focus {
 .author .actions .ghost { border: 1px solid var(--line); box-shadow: none; background: var(--paper); }
 .toast { max-width: calc(100% - 2rem); width: max-content; overflow-wrap: anywhere; border-radius: 12px; }
 @media (max-width: 860px) {
+  /* Multi-row mobile header must not cover reading content or contact controls. */
+  .top { position: static; }
   .top nav { max-width: 100%; }
   .author { padding: 1rem; }
+}
+@media (max-width: 390px) {
+  .hero h1 { font-size: 1.9rem; text-wrap: balance; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
