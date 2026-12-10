@@ -1,6 +1,7 @@
 """Chromium gate: generated docs and published site, no paid API."""
 import argparse
 from pathlib import Path
+from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
 
 p = argparse.ArgumentParser()
@@ -27,6 +28,9 @@ with sync_playwright() as pw:
             if not args.baseline:
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), tag
                 footer = page.locator("footer.author")
+                if width < 500:
+                    assert page.locator(".top").evaluate("(el) => getComputedStyle(el).position") == "static"
+                    assert footer.evaluate("(el) => { const r = el.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + 8, Math.max(1, r.top + 8)); return hit && el.contains(hit); }"), tag
                 for href in ("https://metaver.vip/", "https://www.a6no1.cn/", "https://metaver.vip/services"):
                     expect(footer.locator(f'a[href="{href}"]')).to_be_visible()
                 for button in (page.locator(".top [data-copy]"), footer.locator("[data-copy]")):
@@ -55,9 +59,17 @@ with sync_playwright() as pw:
                 search = page.locator("#fn-search")
                 search.fill("SMB")
                 expect(page.locator(".search-hit").first).to_be_visible()
-                page.keyboard.press("ArrowDown")
+                links = page.locator(".search-hit")
+                home_paths = {urlsplit(args.url).path, urlsplit(args.url).path + "index.html"}
+                targets = links.evaluate_all("(els) => els.map(el => el.href)")
+                target_index = next(i for i, url in enumerate(targets) if urlsplit(url).path not in home_paths)
+                for _ in range(target_index + 1):
+                    page.keyboard.press("ArrowDown")
+                expect(links.nth(target_index)).to_have_class("search-hit is-active")
                 with page.expect_navigation():
                     page.keyboard.press("Enter")
+                expect(page).to_have_url(targets[target_index])
+                assert urlsplit(page.url).path not in home_paths
                 expect(page.locator("article")).to_be_visible()
                 expect(page.locator("footer.author a[href='https://www.a6no1.cn/']")).to_be_visible()
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), tag
