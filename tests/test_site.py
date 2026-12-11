@@ -43,6 +43,13 @@ class SiteTests(unittest.TestCase):
             canonicals.add(canonical)
             schema = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S).group(1))
             self.assertEqual(schema["url"], canonical)
+            language = "en" if row["url"] == "README.en.html" else "zh-CN"
+            self.assertEqual(schema["inLanguage"], language)
+            self.assertIn('<html lang="zh-CN"', html)  # shared navigation remains Chinese
+            if language == "en":
+                self.assertIn('<article class="doc-article" lang="en">', html)
+            else:
+                self.assertNotIn('<article class="doc-article" lang="en">', html)
             self.assertEqual(schema["author"]["name"], "AI 酋长 Andy")
             self.assertTrue(schema["isBasedOn"].startswith("https://github.com/AIPMAndy/FreeNAS/blob/main/"))
             parser = LinkParser()

@@ -307,6 +307,9 @@ def layout(source, entry, pages, order):
     page_title = title if source == "README.md" else f"{title} | FreeNAS"
     canonical = SITE + ("" if page == "index.html" else quote(page, safe="/"))
     meta_desc = DEFAULT_DESC if source == "README.md" else entry["description"]
+    # The navigation and footer are Chinese; identify the English article separately.
+    article_language = "en" if source == "README.en.md" else "zh-CN"
+    article_lang_attr = ' lang="en"' if article_language == "en" else ""
     body = MD.renderer.render(entry["tokens"], MD.options, {})
     toc_html = render_toc(entry)
     has_toc = bool(toc_html)
@@ -317,7 +320,7 @@ def layout(source, entry, pages, order):
         "@context": "https://schema.org",
         "@type": "WebPage" if source == "README.md" else "TechArticle",
         "url": canonical, "name": page_title, "description": meta_desc,
-        "inLanguage": "zh-CN",
+        "inLanguage": article_language,
         "author": {"@type": "Person", "name": "AI 酋长 Andy", "url": WEBSITE},
         "isBasedOn": edit_url,
     }
@@ -408,7 +411,7 @@ def layout(source, entry, pages, order):
     </section>
     {hero}
     {doc_meta}
-    <article class="{article_cls}">{body}</article>
+    <article class="{article_cls}"{article_lang_attr}>{body}</article>
     {pager}
     <footer class="author">
       <div class="author-head">

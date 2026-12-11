@@ -1,7 +1,7 @@
 """Chromium gate: generated docs and published site, no paid API."""
 import argparse
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 from playwright.sync_api import sync_playwright, expect
 
 p = argparse.ArgumentParser()
@@ -76,5 +76,27 @@ with sync_playwright() as pw:
                 assert page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches")
                 page.screenshot(path=str(args.out / f"{tag}-document.png"), animations="disabled")
                 print("PASS", tag, "contact success/failure, keyboard, search navigation, viewport")
+            # Exercise the English document itself, not a generic Chinese search hit.
+            english_url = urljoin(args.url, "README.en.html")
+            if args.baseline:
+                page.goto(english_url, wait_until="load")
+            else:
+                details = page.locator("#fn-nav-details")
+                if not details.evaluate("(el) => el.open"):
+                    details.locator("summary").click()
+                english_link = details.locator('a[href$="README.en.html"]')
+                expect(english_link).to_have_count(1)
+                english_link.click()
+                expect(page).to_have_url(english_url)
+                article = page.locator("article")
+                expect(article).to_have_attribute("lang", "en")
+                expect(article.get_by_role("heading", name="Build and Preview Locally")).to_be_visible()
+                expect(article.locator("pre")).to_contain_text("python3 scripts/build_site.py")
+                expect(article.get_by_role("link", name="Full Chinese Handbook")).to_have_attribute("href", "index.html")
+                expect(article.locator('a[href="https://metaver.vip/services"]')).to_be_visible()
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), tag
+                expect(page.locator("footer.author a[href='https://www.a6no1.cn/']")).to_be_visible()
+                print("PASS", tag, "English article language, navigation, build commands, viewport")
+            page.screenshot(path=str(args.out / f"{tag}-english-full.png"), full_page=True, animations="disabled")
             ctx.close()
     browser.close()
