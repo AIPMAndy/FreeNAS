@@ -1212,3 +1212,25 @@ input[type="search"]:focus {
     padding: 0;
   }
 }
+
+/* Contact is secondary to reading/search; preserve selectable fallback and touch targets. */
+.wechat-contact { display: inline-flex; align-items: center; gap: .4rem; flex-wrap: wrap; max-width: 100%; }
+.wechat-contact code { user-select: text; -webkit-user-select: text; color: var(--ink); font: inherit; overflow-wrap: anywhere; }
+.wechat-contact button, .top .theme-btn { min-height: 44px; min-width: 44px; }
+.author { box-shadow: none; border-radius: 14px; }
+.author .actions { gap: .5rem; }
+.author .actions a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink) !important; }
+.author .actions .ghost { border: 1px solid var(--line); box-shadow: none; background: var(--paper); }
+.toast { max-width: calc(100% - 2rem); width: max-content; overflow-wrap: anywhere; border-radius: 12px; }
+@media (max-width: 860px) {
+  /* Multi-row mobile header must not cover reading content or contact controls. */
+  .top { position: static; }
+  .top nav { max-width: 100%; }
+  .author { padding: 1rem; }
+}
+@media (max-width: 390px) {
+  .hero h1 { font-size: 1.9rem; text-wrap: balance; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

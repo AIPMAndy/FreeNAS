@@ -257,24 +257,23 @@
     wrap.append(btn);
   });
 
-  // 5. Copy WeChat buttons
+  // 5. Copy WeChat: stable buttons, selectable text and non-modal feedback.
+  let copyGeneration = 0;
   document.querySelectorAll("[data-copy]").forEach((button) => {
     button.addEventListener("click", async () => {
-      const value = button.dataset.copy || "AIPMAndy";
+      const seq = ++copyGeneration;
+      const value = button.dataset.copy;
       const status = document.getElementById("fn-copy-status");
+      let message;
       try {
         await navigator.clipboard.writeText(value);
-        const original = button.textContent;
-        button.textContent = `已复制 ${value} ✓`;
-        if (status) status.textContent = `微信号 ${value} 已复制，请在微信中搜索并备注 FreeNAS。`;
-        showToast(`已复制微信号 ${value}`);
-        setTimeout(() => {
-          button.textContent = original;
-        }, 2400);
+        message = `已复制微信号 ${value}`;
       } catch {
-        if (status) status.textContent = `请手动复制微信号：${value}`;
-        window.alert(`请手动复制微信号：${value}`);
+        message = `复制失败，请手动选中微信号 ${value} 复制`;
       }
+      if (seq !== copyGeneration) return;
+      if (status) status.textContent = message;
+      showToast(message);
     });
   });
 
@@ -316,7 +315,7 @@
 
   if (backtop) {
     backtop.addEventListener("click", () => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     });
   }
 })();

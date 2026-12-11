@@ -1,9 +1,10 @@
 import json
 import re
 import unittest
+import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, urlsplit, quote
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
@@ -24,6 +25,7 @@ class SiteTests(unittest.TestCase):
     def test_all_pages(self):
         index = json.loads((DIST / "search-index.json").read_text())
         self.assertGreaterEqual(len(index), 35)
+        canonicals = set()
         for row in index:
             p = DIST / row["url"]
             self.assertTrue(p.is_file(), p)
@@ -31,6 +33,18 @@ class SiteTests(unittest.TestCase):
             self.assertIn("AIPMAndy", html)
             self.assertIn("https://metaver.vip/", html)
             self.assertNotIn("cdn.jsdelivr.net", html)
+            self.assertIn("https://www.a6no1.cn/", html)
+            self.assertIn("https://metaver.vip/services", html)
+            self.assertEqual(html.count('data-copy="AIPMAndy"'), 2)
+            self.assertIn("<code>微信 AIPMAndy</code>", html)
+            canonical = re.search(r'<link rel="canonical" href="([^"]+)">', html).group(1)
+            expected = "https://aipmandy.github.io/FreeNAS/" + ("" if row["url"] == "index.html" else quote(row["url"], safe="/"))
+            self.assertEqual(canonical, expected)
+            canonicals.add(canonical)
+            schema = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S).group(1))
+            self.assertEqual(schema["url"], canonical)
+            self.assertEqual(schema["author"]["name"], "AI 酋长 Andy")
+            self.assertTrue(schema["isBasedOn"].startswith("https://github.com/AIPMAndy/FreeNAS/blob/main/"))
             parser = LinkParser()
             parser.feed(html)
             self.assertEqual(len(parser.ids), len(set(parser.ids)), p)
@@ -45,6 +59,12 @@ class SiteTests(unittest.TestCase):
                     other = LinkParser()
                     other.feed(target.read_text())
                     self.assertIn(unquote(u.fragment), other.ids, (str(p), link))
+        sitemap = ET.parse(DIST / "sitemap.xml")
+        locs = [node.text for node in sitemap.findall(".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
+        self.assertEqual(len(locs), len(set(locs)))
+        self.assertEqual(set(locs), canonicals)
+        self.assertIn("Sitemap: https://aipmandy.github.io/FreeNAS/sitemap.xml", (DIST / "robots.txt").read_text())
+
     def test_100_plays(self):
         text = (ROOT / "docs/25-100-nas-plays.md").read_text()
         nums = [int(x) for x in re.findall(r"^(\d+)\. ", text, re.M)]
