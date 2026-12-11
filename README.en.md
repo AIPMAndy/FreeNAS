@@ -25,8 +25,27 @@ FreeNAS is an independent, open-source practical knowledge base for turning a NA
 - **Backup ≠ RAID**: Keep versioned, independent, off-site backups and regularly test actual recovery.
 - **Evidence-first**: Clearly distinguish vendor specifications, verified hands-on measurements, inferences, and unverified steps.
 
+## Build and Preview Locally
+
+From the repository root, using Python 3:
+
+```sh
+python3 -m pip install -r requirements.txt
+python3 scripts/build_site.py
+python3 -m unittest discover -s tests -v
+python3 -m http.server 8000 --directory dist
+```
+
+Open `http://localhost:8000/` to browse the generated site. The build reads the Markdown sources; edit those sources rather than generated HTML. Most handbook chapters are currently in Chinese. Hardware compatibility and performance depend on your actual equipment, network and software versions; do not treat unverified examples as measured results.
+
+## Contributing
+
+Read the [contribution guide](CONTRIBUTING.md) and [security policy](SECURITY.md) before submitting corrections or reproducible measurements. Do not include credentials, public IP addresses, serial numbers or private logs in public issues or pull requests.
+
 ## Maintainer & License
 
 Maintained by **AI Chief Andy** ([metaver.vip](https://metaver.vip/) · [www.a6no1.cn](https://www.a6no1.cn/) · [GitHub @AIPMAndy](https://github.com/AIPMAndy) · [X @AIPMAndy](https://x.com/AIPMAndy) · WeChat: `AIPMAndy`, mention `FreeNAS`).
+
+Optional [AI + IP and coaching services](https://metaver.vip/services). The handbook is free to read without contacting the maintainer.
 
 Licensed under the [MIT License](LICENSE).
