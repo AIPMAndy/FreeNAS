@@ -317,6 +317,25 @@ def render_planner(pages):
     <div class="plan-row"><strong>7 天实战路线</strong><a href="docs/27-seven-day-playbook.html">打开完整路线 ↗</a></div>
     <div class="days" role="group" aria-label="按天选择">{''.join(tabs)}</div>
     <div aria-live="polite">{''.join(cards)}</div>
+    <div class="day-log">
+      <button id="day-done" type="button" aria-pressed="false">标记完成</button>
+      <span id="day-total" role="status">0 / 7</span>
+      <button id="share-day" type="button" data-share>复制当天链接</button>
+    </div>
+    <small id="day-status" role="status"></small><details id="inquiry">
+  <summary>咨询提纲 · 整理团队知识库需求</summary>
+  <div class="brief-body">
+    <p>如需 AI 工作流咨询，可先与 Andy 确认目标、交付和费用。使用本站无需咨询。</p>
+    <label for="brief-draft">编辑咨询提纲</label>
+    <textarea id="brief-draft" rows="6" maxlength="900" autocomplete="off" spellcheck="false" aria-describedby="brief-note"></textarea>
+    <p id="brief-note">只在本页编辑。请勿填入密码、地址或内部资料。复制后可自行发给微信 AIPMAndy。</p>
+    <div class="brief-actions">
+      <button type="button" id="copy-brief">复制提纲</button>
+      <a id="consult-scope" href="https://www.a6no1.cn/contact" target="_blank" rel="noopener noreferrer">查看咨询流程 ↗</a>
+    </div>
+    <div id="brief-status" role="status"></div>
+  </div>
+</details>
   </div>
 </section>'''
 

@@ -7,6 +7,15 @@
   }
   const key = 'FreeNAS:language';
   const words = {
+  "咨询提纲 · 整理团队知识库需求": "Brief · Plan a team knowledge base",
+  "如需 AI 工作流咨询，可先与 Andy 确认目标、交付和费用。使用本站无需咨询。": "For optional AI workflow consulting, agree on goals, deliverables and fees with Andy first. The site is free to use.",
+  "编辑咨询提纲": "Edit your brief",
+  "只在本页编辑。请勿填入密码、地址或内部资料。复制后可自行发给微信 AIPMAndy。": "Edited only on this page. Omit passwords, addresses and internal data. Copy and send it yourself to AIPMAndy on WeChat.",
+  "复制提纲": "Copy brief",
+  "查看咨询流程 ↗": "How consultations work ↗",
+  "复制当天链接": "Copy day link",
+  "标记完成": "Mark done",
+  "已完成 · 撤销": "Done · Undo",
   "正在读取搜索索引…": "Loading the search index…",
   "核心亮点一览": "Highlights",
   "这不是一本普通 NAS 说明书": "What this guide covers",
@@ -303,6 +312,7 @@
     const en = document.documentElement.lang === 'en';
     try {
       await navigator.clipboard.writeText(text);
+      if (!contact) document.dispatchEvent(new Event('freekit:copied'));
       message.textContent = contact ? (en ? 'WeChat ID copied' : '已复制微信号 AIPMAndy') : (en ? 'Link copied' : '已复制链接');
       timer = setTimeout(() => message.replaceChildren(), 2400);
     } catch {
@@ -327,3 +337,108 @@ days.forEach(day => day.addEventListener('click', () => {
     document.getElementById(item.getAttribute('aria-controls')).hidden = day !== item;
   }
 }));
+
+(() => {
+  const button = document.getElementById('day-done');
+  if (!button) return;
+  const key = 'FreeNAS:completedDays';
+  const done = new Set();
+  const tabs = [...document.querySelectorAll('[data-day]')];
+  const active = () => tabs.find(el => el.ariaPressed === 'true').dataset.day;
+  const note = document.getElementById('day-status');
+  let temporary = false;
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) || '[]');
+    if (Array.isArray(saved)) saved.filter(day => /^[1-7]$/.test(day)).forEach(day => done.add(String(day)));
+  } catch { temporary = true; }
+  function updateDay() {
+    const current = active();
+    tabs.forEach(el => el.classList.toggle('done',done.has(el.dataset.day)));
+    button.setAttribute('aria-pressed',String(done.has(current)));
+    button.textContent = done.has(current) ? '已完成 · 撤销' : '标记完成';
+    document.getElementById('day-total').textContent = done.size + ' / 7';
+    const link = new URL(document.querySelector('[rel=canonical]').href);
+    link.searchParams.set('day',current);
+    document.getElementById('share-day').dataset.share = link.href;
+    const en = document.documentElement.lang === 'en';
+    note.textContent = temporary ? (en ? 'Progress lasts until this page closes.' : '当前浏览器无法保存进度，关闭页面后失效。') :
+      done.size ? (en ? 'Progress stays on this device. The link shares only the day.' : '进度只保存在本机，链接仅分享当天任务。') : '';
+  }
+  button.addEventListener('click', () => {
+    const day = active();
+    if (done.has(day)) done.delete(day); else done.add(day);
+    try { localStorage.setItem(key, JSON.stringify([...done])); temporary = false; } catch { temporary = true; }
+    updateDay();
+  });
+  const requested = new URLSearchParams(location.search).get('day');
+  const step = tabs.find(el => el.dataset.day === requested) || tabs.find(el => !done.has(el.dataset.day));
+  if (step) step.click();
+  tabs.forEach(el => el.addEventListener('click', updateDay));
+  document.addEventListener('languagechange',updateDay);
+  updateDay();
+})();
+
+// Only coarse, in-page actions. No requests, persistent identifiers or user text.
+(() => {
+  const form = document.getElementById('inquiry');
+  if (!form) return;
+  const lang = () => document.documentElement.lang === 'en';
+  const fromShare = new URLSearchParams(location.search).has('day');
+  const source = fromShare ? 'shared-link' : !document.referrer ? 'direct' :
+    document.referrer.startsWith(location.origin + '/') ? 'same-site' : 'referral';
+  function step(event) {
+    document.dispatchEvent(new CustomEvent('freekit:step', {
+      detail: { product: 'FreeNAS', event, source, language: lang() ? 'en' : 'zh' }
+    }));
+  }
+  step('view');
+  let activated = false;
+  function activate(event) {
+    if (activated || !event.isTrusted || !event.target.closest('[data-day],#day-done,.day a')) return;
+    if (event.type === 'click' && event.target.matches('input,select')) return;
+    if (event.target.matches('input,select') && !event.target.validity.valid) return;
+    activated = true;
+    step('activate');
+  }
+  document.addEventListener('click', activate);
+  document.addEventListener('submit', activate);
+  document.addEventListener('change', activate);
+  document.addEventListener('freekit:copied', () => step('share_copy'));
+  const draft = document.getElementById('brief-draft');
+  const note = document.getElementById('brief-status');
+  const contact = document.getElementById('consult-scope');
+  let edited = false;
+  draft.addEventListener('input', () => { edited = true; note.textContent = ''; });
+  const meta = [...document.querySelectorAll('meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]')].map(el => [el,el.content]);
+  function translate() {
+    if (!edited) draft.value = lang()
+      ? 'FreeNAS\n1. My role and stage\n2. Objective and deadline\n3. Current obstacle (e.g. testing a shared knowledge workflow)\n4. Preferred support (one session or follow-up)'
+      : 'FreeNAS\n1. 我的角色和阶段\n2. 目标和时间范围\n3. 卡点（例如团队资料分散，想先验证一个检索场景）\n4. 希望单次咨询还是分阶段陪跑';
+    note.textContent = '';
+    for (const [el, original] of meta) el.content = lang() ? 'Follow a seven-day NAS learning plan, keep progress on this device and share one task at a time.' : original;
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.content = document.title;
+    const ogLocale = document.querySelector('meta[property="og:locale"]');
+    if (ogLocale) ogLocale.content = lang() ? 'en_US' : 'zh_CN';
+  }
+  translate();
+  document.addEventListener('languagechange', translate);
+  form.addEventListener('toggle', () => { if (form.open) step('brief_open'); });
+  contact.addEventListener('click', () => step('consult_info'));
+  document.getElementById('copy-brief').addEventListener('click', async () => {
+    if (!draft.value.trim()) {
+      note.textContent = lang() ? 'Add a goal before copying.' : '请先写下目标。';
+      draft.focus();
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(draft.value.trim());
+      note.textContent = lang() ? 'Copied. Nothing was sent.' : '提纲已复制，尚未发送。';
+      step('brief_copy');
+    } catch {
+      draft.focus();
+      draft.select();
+      note.textContent = lang() ? 'Copy the selected text manually.' : '请手动复制已选中的提纲。';
+    }
+  });
+})();
