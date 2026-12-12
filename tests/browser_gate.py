@@ -15,7 +15,7 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch()
     for width in (360, 390, 1280):
         for theme in ("light", "dark"):
-            ctx = browser.new_context(viewport={"width": width, "height": 900},
+            ctx = browser.new_context(locale="zh-CN", viewport={"width": width, "height": 900},
                 color_scheme=theme, reduced_motion="reduce", has_touch=width < 500,
                 is_mobile=width < 500, permissions=["clipboard-read", "clipboard-write"])
             page = ctx.new_page()
@@ -31,7 +31,7 @@ with sync_playwright() as pw:
                 if width < 500:
                     assert page.locator(".top").evaluate("(el) => getComputedStyle(el).position") == "static"
                     assert footer.evaluate("(el) => { const r = el.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + 8, Math.max(1, r.top + 8)); return hit && el.contains(hit); }"), tag
-                for href in ("https://metaver.vip/", "https://www.a6no1.cn/", "https://metaver.vip/services"):
+                for href in ("https://x.com/AIPMAndy", "https://metaver.vip/", "https://www.a6no1.cn/", "https://metaver.vip/services"):
                     expect(footer.locator(f'a[href="{href}"]')).to_be_visible()
                 for button in (page.locator(".top [data-copy]"), footer.locator("[data-copy]")):
                     expect(button).to_be_visible()

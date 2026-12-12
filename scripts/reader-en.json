@@ -1,0 +1,182 @@
+{
+  "README.md": [
+    "The NAS handbook",
+    "Explore storage, self-hosting, backups and controlled AI access. Choose a platform or try the seven-day plan."
+  ],
+  "README.en.md": [
+    "FreeNAS — AI-Era NAS Playbook",
+    "An independent introduction to the handbook, with quick links and instructions for building the documentation locally."
+  ],
+  "CONTRIBUTING.md": [
+    "Contributing to FreeNAS",
+    "Check source requirements, accepted examples and the project review process before suggesting a change."
+  ],
+  "SECURITY.md": [
+    "Security policy",
+    "Read the reporting instructions and avoid publishing sensitive details."
+  ],
+  "docs/00-roadmap.md": [
+    "00 · Roadmap",
+    "Use the roadmap to pick a topic and distinguish completed material from future work."
+  ],
+  "docs/01-nas-fundamentals.md": [
+    "01 · Choosing NAS hardware",
+    "Compare drive bays, memory, processing needs and connectivity against your actual storage workload."
+  ],
+  "docs/02-storage-design.md": [
+    "02 · Storage and permissions",
+    "Plan the storage pool, shares, file systems and access roles. Keep a record of who can read or change each folder."
+  ],
+  "docs/03-ai-era-architecture.md": [
+    "03 · Private data architecture",
+    "Separate storage, services, computation and AI access. Match each workload to the device best suited to run it."
+  ],
+  "docs/04-networking-and-remote-access.md": [
+    "04 · Networking and remote access",
+    "Review file protocols and access requirements for home, team and remote use."
+  ],
+  "docs/05-backup-and-disaster-recovery.md": [
+    "05 · Backups and disaster recovery",
+    "Compare versioned copies, snapshots and off-site backups. A recovery trial checks whether a copy is usable."
+  ],
+  "docs/06-security.md": [
+    "06 · NAS security baseline",
+    "Review account roles, exposed services, software updates and recovery responsibilities."
+  ],
+  "docs/07-docker-and-self-hosting.md": [
+    "07 · Docker and self-hosting",
+    "Plan persistent data, configuration, service dependencies and rollback before deploying an application."
+  ],
+  "docs/08-ai-agent-nas.md": [
+    "08 · AI agents and MCP",
+    "Define what an agent may read. Use a narrow test collection to check access and refusal behavior before expanding the scope."
+  ],
+  "docs/09-github-mac-nas-workflow.md": [
+    "09 · GitHub, Mac and NAS",
+    "Keep active working copies on local storage. Archive a known revision with checksums and document how to restore it."
+  ],
+  "docs/10-self-hosted-apps.md": [
+    "10 · Self-hosted services",
+    "Review applications by purpose, resources, maintenance effort and recovery requirements."
+  ],
+  "docs/11-platform-comparison.md": [
+    "11 · Comparing NAS platforms",
+    "Compare ecosystems by drive support, software, administration and update commitments."
+  ],
+  "docs/12-zspace-z2-pro.md": [
+    "12 · ZSpace Z2 Pro case study",
+    "A hardware-specific account of storage and data workflows. Check your model and system version before reusing conclusions."
+  ],
+  "docs/13-home-media-and-team.md": [
+    "13 · Photos, media and teams",
+    "Plan separate libraries, shared folders and access roles for different household and team needs."
+  ],
+  "docs/14-performance-and-capacity.md": [
+    "14 · Capacity planning",
+    "Estimate usable capacity, growth and network throughput. Compare the most important constraints before upgrading."
+  ],
+  "docs/15-troubleshooting.md": [
+    "15 · Troubleshooting",
+    "Use symptoms to narrow down the affected service and keep a record of the first failure."
+  ],
+  "docs/16-ai-knowledge-and-rag.md": [
+    "16 · Search and RAG",
+    "Connect searchable indexes to their source documents and check whether answers can be traced to the right file and page."
+  ],
+  "docs/17-automation-workflows.md": [
+    "17 · Automation",
+    "Define triggers, ownership, approvals and failure reporting for scheduled jobs."
+  ],
+  "docs/18-templates-and-checklists.md": [
+    "18 · Templates and checklists",
+    "Adapt the inventory, deployment and acceptance templates to the services in your environment."
+  ],
+  "docs/19-glossary.md": [
+    "19 · Glossary",
+    "Look up common terms for storage, networks, self-hosting and AI workflows."
+  ],
+  "docs/20-sources-and-references.md": [
+    "20 · References",
+    "Use official product manuals and project documentation to check version-specific details."
+  ],
+  "docs/21-application-recipes.md": [
+    "21 · Application recipes",
+    "Compare application requirements, persistent files and recovery expectations before choosing a recipe."
+  ],
+  "docs/22-homelab-projects.md": [
+    "22 · Homelab projects",
+    "Choose an experiment based on available resources, expected outcome and maintenance effort."
+  ],
+  "docs/23-disaster-recovery-lab.md": [
+    "23 · Recovery lab",
+    "Start with a disposable sample and compare the restored copy with the original. Record what was recovered and what remains untested."
+  ],
+  "docs/24-performance-benchmark.md": [
+    "24 · Performance benchmarks",
+    "Record test conditions so throughput and latency measurements can be compared across changes."
+  ],
+  "docs/25-100-nas-plays.md": [
+    "25 · 100 NAS use cases",
+    "Browse projects for personal media, developers, automation, AI assistants and a home lab."
+  ],
+  "docs/26-zspace-agent-skill.md": [
+    "26 · ZSpace agent skill",
+    "Review the supported devices, authorization flow, access scope and acceptance checks."
+  ],
+  "docs/27-seven-day-playbook.md": [
+    "27 · Seven-day plan",
+    "Inventory the device, rehearse recovery, connect a client, archive code, review agent access, test search and document automation."
+  ],
+  "docs/28-adversarial-review.md": [
+    "28 · Review log",
+    "Check review findings, outstanding questions and evidence for revisions to this guide."
+  ],
+  "docs/platforms/README.md": [
+    "Platform guides",
+    "Choose a platform to find its terminology and documentation links."
+  ],
+  "docs/platforms/fnos.md": [
+    "fnOS guide",
+    "Explore fnOS file sharing, backup tools and service management."
+  ],
+  "docs/platforms/linux-nas.md": [
+    "Debian and Ubuntu NAS",
+    "Review storage, sharing and maintenance responsibilities for a self-managed Linux installation."
+  ],
+  "docs/platforms/qnap.md": [
+    "QNAP QTS and QuTS hero",
+    "Identify your QNAP operating system before following storage and application references."
+  ],
+  "docs/platforms/synology.md": [
+    "Synology DSM",
+    "Review DSM-specific package, storage and backup references."
+  ],
+  "docs/platforms/truenas.md": [
+    "TrueNAS SCALE",
+    "Review pools, datasets, sharing and application management on TrueNAS SCALE."
+  ],
+  "docs/platforms/ugreen.md": [
+    "UGREEN NAS / UGOS Pro",
+    "Check device-specific storage, backup and app features against your installed UGOS version."
+  ],
+  "docs/platforms/unraid.md": [
+    "Unraid",
+    "Review array, pool and application concepts for an Unraid system."
+  ],
+  "docs/platforms/zspace.md": [
+    "ZSpace",
+    "Find the ZSpace workflow for storage, sharing and supported automation."
+  ],
+  "examples/README.md": [
+    "FreeNAS examples",
+    "Choose a sample to review its assumptions and scope."
+  ],
+  "examples/backup/README.md": [
+    "Backup examples",
+    "Compare sample backup workflows and verify recovery with non-sensitive test files."
+  ],
+  "examples/compose/README.md": [
+    "Compose templates",
+    "Review service parameters, data directories and environment settings before adapting a Compose example."
+  ]
+}

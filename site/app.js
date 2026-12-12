@@ -32,7 +32,7 @@
   function syncThemeBtn() {
     if (!themeBtn) return;
     const dark = document.documentElement.dataset.theme === "dark";
-    themeBtn.textContent = dark ? "☀" : "☾";
+    themeBtn.innerHTML = dark ? '<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>' : '<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14A9 9 0 0 1 10 3.5 8.8 8.8 0 1 0 20.5 14Z"/></svg>';
     themeBtn.setAttribute("aria-label", dark ? "切换到浅色模式" : "切换到深色模式");
     themeBtn.title = dark ? "切换到浅色模式" : "切换到深色模式";
   }
@@ -92,10 +92,16 @@
     return frag;
   }
 
+  document.addEventListener("languagechange", () => { if (input?.value) runSearch(); });
   function updateActiveHit() {
     if (!results) return;
     const links = results.querySelectorAll(".search-hit");
-    links.forEach((el, idx) => el.classList.toggle("is-active", idx === activeHit));
+    links.forEach((el, idx) => {
+      el.classList.toggle("is-active", idx === activeHit);
+      if (idx === activeHit) el.setAttribute("aria-current", "true");
+      else el.removeAttribute("aria-current");
+    });
+    links[activeHit]?.scrollIntoView({block:"nearest", behavior:"instant"});
   }
 
   async function runSearch() {
@@ -106,6 +112,13 @@
     results.replaceChildren();
     activeHit = -1;
     if (!q) return;
+    const pending = setTimeout(() => {
+      if (seq !== generation) return;
+      const note = document.createElement("div");
+      note.className = "search-meta";
+      note.textContent = "正在读取搜索索引…";
+      results.append(note);
+    }, 180);
 
     try {
       if (!indexPromise) {
@@ -114,6 +127,10 @@
             if (!r.ok) throw new Error("index unavailable");
             return r.json();
           })
+          .then(items => {
+            if (!Array.isArray(items)) throw new Error("Invalid search index");
+            return items;
+          })
           .catch((e) => {
             indexPromise = null;
             throw e;
@@ -121,10 +138,11 @@
       }
       const items = await indexPromise;
       if (seq !== generation) return;
+      results.replaceChildren();
       const words = q.split(/\s+/).filter(Boolean);
       const hits = items
         .map((x) => {
-          const title = x.title.toLowerCase();
+          const title = [x.title, x.enTitle, x.enSummary].join(" ").toLowerCase();
           const text = x.text.toLowerCase();
           if (!words.every((w) => title.includes(w) || text.includes(w))) return { x, score: 0 };
           let score = words.reduce((n, w) => n + (title.includes(w) ? 6 : 1), 0);
@@ -167,7 +185,7 @@
 
         const snippet = document.createElement("p");
         snippet.className = "search-hit-snippet";
-        snippet.append(makeHighlightedSnippet(hit.x.text, words));
+        snippet.append(makeHighlightedSnippet(document.documentElement.lang === "en" ? hit.x.enSummary || hit.x.text : hit.x.text, words));
 
         a.append(top, snippet);
         results.append(a);
@@ -176,9 +194,11 @@
       if (seq === generation) {
         const err = document.createElement("div");
         err.className = "search-meta";
-        err.textContent = "搜索索引暂不可用，请使用左侧知识地图浏览。";
-        results.append(err);
+        err.textContent = "暂时无法搜索。请展开知识地图浏览，或重新输入关键词再试。";
+        results.replaceChildren(err);
       }
+    } finally {
+      clearTimeout(pending);
     }
   }
 
@@ -230,8 +250,18 @@
     }
   });
 
+  // A narrow layout can turn a table into a horizontal scroll area.
+  const tableSize = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+      if (target.scrollWidth > target.clientWidth) target.tabIndex = 0;
+      else target.removeAttribute('tabindex');
+    }
+  });
+  document.querySelectorAll('.doc-article table').forEach(table => tableSize.observe(table));
+
   // 4. Copy Code Buttons on all <pre> blocks
   document.querySelectorAll("article pre").forEach((pre) => {
+    pre.tabIndex = 0;
     const wrap = document.createElement("div");
     wrap.className = "code-wrap";
     pre.parentNode.insertBefore(wrap, pre);
@@ -251,7 +281,12 @@
           btn.textContent = "复制";
         }, 2000);
       } catch {
-        showToast("复制失败，请手动选中复制");
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(pre);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        showToast("代码已选中，请使用浏览器的复制功能。");
       }
     });
     wrap.append(btn);

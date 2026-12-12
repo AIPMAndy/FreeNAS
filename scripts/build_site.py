@@ -12,6 +12,7 @@ from urllib.parse import unquote, urlsplit, quote
 from markdown_it import MarkdownIt
 
 ROOT = Path(__file__).resolve().parents[1]
+ENGLISH = json.loads((ROOT / "scripts/reader-en.json").read_text(encoding="utf-8"))
 REPO = "https://github.com/AIPMAndy/FreeNAS"
 SITE = "https://aipmandy.github.io/FreeNAS/"
 WEBSITE = "https://metaver.vip/"
@@ -276,28 +277,49 @@ def render_hero(pages):
         for name, link in platforms
     )
     return (
-        '<section class="hero">'
-        '<div class="eyebrow"><span class="live-dot" aria-hidden="true"></span>OPEN KNOWLEDGE · PRIVATE DATA CENTER · MIT</div>'
-        '<h1>NAS，不只是硬盘。</h1>'
-        '<p class="hero-lead">把文件、照片、代码、Docker、知识库和 AI Agent 连接成清晰可控的私有数据中心——开源、实测驱动、零厂商绑定。</p>'
-        '<div class="actions">'
-        '<a class="primary" href="docs/27-seven-day-playbook.html">从 7 天实战路线开始 →</a>'
-        '<a class="secondary" href="docs/25-100-nas-plays.html">浏览 100 种玩法</a>'
-        f'<a class="ghost" href="{REPO}">GitHub 源码</a>'
-        '</div>'
-        '<div class="metrics">'
-        f'<div class="metric"><b>{chapter_count}</b><span>篇系统章节</span></div>'
-        '<div class="metric"><b>100</b><span>种实用玩法</span></div>'
-        '<div class="metric"><b>8</b><span>大主流平台</span></div>'
-        f'<div class="metric"><b>{total_pages}</b><span>全站可检索页面</span></div>'
-        '</div>'
-        '</section>'
         '<section class="routes" aria-label="核心学习路径">' + route_cards + '</section>'
         '<section class="platform-strip" aria-label="覆盖的主流 NAS 平台">'
         '<span class="strip-label">按平台直达</span>'
         '<div class="strip-pills">' + platform_pills + '</div>'
         '</section>'
     )
+
+def render_planner(pages):
+    path = 'docs/27-seven-day-playbook.md'
+    sections = [h['id'] for h in pages[path]['headings'] if h['level'] == 2]
+    steps = [
+        ('盘点设备与目录','记录型号、系统和可用空间，划出独立测试目录。'),
+        ('演练备份恢复','恢复一份测试文件，核对原件与副本的校验值。'),
+        ('挂载与归档','用普通账号检查本机共享目录的访问范围。'),
+        ('为代码留一份副本','记录提交版本和归档校验值，检查恢复记录。'),
+        ('给 AI 只读权限','确认指定资料可读，范围外的文件无法访问。'),
+        ('验证资料检索','从样本文档中找回原文件和页码。'),
+        ('安排轻量自动化','检查审批、运行日志和失败通知。'),
+    ]
+    tabs, cards = [], []
+    for n, (name, text) in enumerate(steps, 1):
+        active = 'true' if n == 1 else 'false'
+        url = page_path(path) + '#' + quote(sections[n-1])
+        tabs.append(f'<button data-day="{n}" type="button" aria-pressed="{active}" aria-controls="day-{n}">{n:02d}</button>')
+        cards.append(f'<div id="day-{n}" class="day" {"hidden" if n != 1 else ""}><b>{name}</b><p>{text}</p><a href="{url}">阅读本节 →</a></div>')
+    return f'''<section class="intro">
+  <div class="front"><div class="headline"><small>FREE NAS &nbsp; / &nbsp; PLAYBOOK</small>
+    <h1>NAS 实战手册</h1><p>从第一块硬盘到第一次恢复，把每一步变成可以检查的结果。</p>
+    <div class="short"><a href="docs/01-nas-fundamentals.html">选购与硬件 →</a><a href="docs/25-100-nas-plays.html">100 种玩法</a><a href="README.en.html">English guide</a></div></div>
+    <svg class="rack" viewBox="0 0 215 196" aria-hidden="true"><defs>
+<linearGradient id="nas-lid" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#cbe5ff"/><stop offset="1" stop-color="#568bf3"/></linearGradient>
+<g id="bay"><path fill="url(#nas-lid)" d="M10 46L97 4l107 39-87 47Z"/><path fill="#2755ae" d="M10 46l107 44v28L10 74Z"/><path fill="#143465" d="M117 90l87-47v28l-87 47Z"/>
+<path stroke="#c7ebff" d="M10 46l107 44 87-47" fill="none"/><path stroke="#132c57" stroke-width="5" d="M22 65l61 25"/><circle cx="102" cy="98" r="3" fill="#95f9ce"/>
+<path stroke="#6792dc" stroke-width="2" d="M164 76l29-16m-29 21 29-16"/></g></defs>
+<use href="#bay" y="76"/><use href="#bay" y="38"/><use href="#bay"/></svg>
+  </div>
+  <div class="planner">
+    <div class="plan-row"><strong>7 天实战路线</strong><a href="docs/27-seven-day-playbook.html">打开完整路线 ↗</a></div>
+    <div class="days" role="group" aria-label="按天选择">{''.join(tabs)}</div>
+    <div aria-live="polite">{''.join(cards)}</div>
+  </div>
+</section>'''
+
 
 def layout(source, entry, pages, order):
     page = page_path(source)
@@ -311,6 +333,9 @@ def layout(source, entry, pages, order):
     article_language = "en" if source == "README.en.md" else "zh-CN"
     article_lang_attr = ' lang="en"' if article_language == "en" else ""
     body = MD.renderer.render(entry["tokens"], MD.options, {})
+    en_title, en_summary = ENGLISH.get(source, (title, 'Read the full article below.'))
+    if source == 'README.md':
+        body = body.replace('<h1 ', '<h2 ', 1).replace('</h1>', '</h2>', 1)
     toc_html = render_toc(entry)
     has_toc = bool(toc_html)
     hero = render_hero(pages) if source == "README.md" else ""
@@ -374,9 +399,15 @@ def layout(source, entry, pages, order):
 <link rel="stylesheet" href="{esc(prefix)}site/style.css">
 {theme_init}
 <script type="application/ld+json">{schema_json}</script>
-<script defer src="{esc(prefix)}site/app.js"></script>
+<script defer src="{esc(prefix)}site/reader.js" blocking="render"></script>
+<script defer src="{esc(prefix)}site/app.js" blocking="render"></script>
+<meta property="og:image" content="https://aipmandy.github.io/FreeNAS/site/preview.png">
+<meta property="og:image:alt" content="FreeNAS · NAS 实战手册">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://aipmandy.github.io/FreeNAS/site/preview.png">
 </head>
-<body data-root="{esc(prefix)}">
+<body data-root="{esc(prefix)}" data-en-title="{esc(en_title)}">
 <div class="progress-bar" id="fn-progress" aria-hidden="true"></div>
 <a class="skip" href="#fn-content">跳至正文</a>
 <header class="top">
@@ -385,10 +416,13 @@ def layout(source, entry, pages, order):
     <a href="{WEBSITE}">个人官网</a>
     <a href="{COMPANY_SITE}">公司官网</a>
     <a href="{REPO}">GitHub</a>
+    <a href="https://x.com/AIPMAndy" target="_blank" rel="noopener noreferrer">X @AIPMAndy</a>
     <span class="wechat-contact"><code>微信 {CONTACT}</code><button type="button" class="wechat-btn" data-copy="{CONTACT}" aria-label="复制微信号 {CONTACT}">复制</button></span>
-    <button type="button" class="theme-btn" id="fn-theme-toggle" aria-label="切换深浅色模式" title="切换深浅色模式">☾</button>
+    <button id="language" type="button" lang="en" aria-label="EN · Switch to English">EN</button>
+    <button type="button" class="theme-btn" id="fn-theme-toggle" aria-label="切换深浅色模式" title="切换深浅色模式"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14A9 9 0 0 1 10 3.5 8.8 8.8 0 1 0 20.5 14Z"/></svg></button>
   </nav>
 </header>
+{render_planner(pages) if source == "README.md" else ""}
 <div class="{shell_cls}">
   <aside class="sidebar" aria-label="全站知识地图">
     <details id="fn-nav-details" open>
@@ -403,14 +437,15 @@ def layout(source, entry, pages, order):
         <span class="kbd-hint">快捷键 <kbd>/</kbd> 或 <kbd>⌘K</kbd></span>
       </div>
       <div class="search-input-wrap">
-        <input type="search" id="fn-search" placeholder="输入关键词：SMB、极空间、AI Agent、3-2-1 备份、Docker..." autocomplete="off">
-        <button type="button" id="fn-search-clear" class="search-clear" hidden aria-label="清空搜索">×</button>
+        <input type="search" id="fn-search" placeholder="试试备份、SMB、Docker" autocomplete="off">
+        <button type="button" id="fn-search-clear" class="search-clear" hidden aria-label="清空搜索"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <div id="fn-results" aria-live="polite"></div>
       <noscript>搜索需要 JavaScript，左侧知识地图及正文可离线直接阅读。</noscript>
     </section>
     {hero}
     {doc_meta}
+    <div class="abstract en-only" lang="en"><strong>{esc(en_title)}</strong><p>{esc(en_summary)}</p>{'<span>Full text below in Chinese</span>' if source != 'README.en.md' else ''}</div>
     <article class="{article_cls}"{article_lang_attr}>{body}</article>
     {pager}
     <footer class="author">
@@ -422,10 +457,11 @@ def layout(source, entry, pages, order):
       <div class="actions">
         <a class="ghost" href="{WEBSITE}">个人官网 metaver.vip</a>
         <a class="ghost" href="{COMPANY_SITE}">公司官网 www.a6no1.cn</a>
+        <a class="ghost" href="https://x.com/AIPMAndy" target="_blank" rel="noopener noreferrer">X @AIPMAndy</a>
         <a class="ghost" href="{SERVICES}">AI + IP / 陪跑服务</a>
         <span class="wechat-contact"><code>微信 {CONTACT}</code><button data-copy="{CONTACT}" type="button" aria-label="复制微信号 {CONTACT}">复制</button></span>
         <a class="ghost" href="{KB_SITE}">醒觉知识库</a>
-        <a class="ghost" href="{REPO}">GitHub 仓库</a>
+        <a class="ghost" href="{REPO}">GitHub 仓库</a><button class="share-link" type="button" data-share>分享本页</button>
       </div>
       <small><a href="{esc(edit_url)}">本文 Markdown 源文档及版本历史</a> · 来源日期以正文和 Git 历史为准，不将构建日期视为事实核验日期。</small>
       <small>独立开源知识库 · 非旧版 FreeNAS 系统 · 不隶属于任何 NAS 硬件或系统厂商</small>
@@ -463,6 +499,8 @@ def build(out):
         index.append({
             "url": page,
             "title": entry["title"],
+            "enTitle": ENGLISH.get(p, [entry["title"], ""])[0],
+            "enSummary": ENGLISH.get(p, ["", ""])[1],
             "category": entry["category"],
             "text": entry["plain"],
         })
