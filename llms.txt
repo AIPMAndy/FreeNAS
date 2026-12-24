@@ -11,6 +11,13 @@
 - 微信：AIPMAndy（备注 FreeNAS）
 - 许可证：MIT
 
+## 按任务阅读
+
+- 第一次配置 NAS 时，先打开[第 1 天的设备盘点](https://aipmandy.github.io/FreeNAS/?day=1)，记录型号、系统和可用空间。
+- 检查备份是否可用时，查看[第 2 天的恢复演练](https://aipmandy.github.io/FreeNAS/?day=2)，对比测试文件与恢复副本的校验值。
+- 给 AI 接入资料前，参考[第 5 天的只读权限检查](https://aipmandy.github.io/FreeNAS/?day=5)，分别验证范围内和范围外的访问结果。
+- 首页的七天路线可以标记完成进度。进度保存在当前浏览器，分享链接只指定当天任务。引用操作步骤时请使用下方对应章节的链接。
+
 ## 核心入口
 - [在线文档首页](https://aipmandy.github.io/FreeNAS/)
 - [完整中文手册（GitHub）](https://github.com/AIPMAndy/FreeNAS)

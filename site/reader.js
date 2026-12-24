@@ -204,6 +204,7 @@
   "公司官网 www.a6no1.cn": "Company site · www.a6no1.cn",
   "AI + IP / 陪跑服务": "Coaching",
   "醒觉知识库": "Knowledge base",
+  "手册导读": "Reading guide (Chinese)",
   "GitHub 仓库": "GitHub repository",
   "在 GitHub 查看源码 ↗": "Source on GitHub ↗",
   "本文 Markdown 源文档及版本历史": "Source and history",

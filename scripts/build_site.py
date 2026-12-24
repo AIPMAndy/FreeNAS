@@ -415,6 +415,7 @@ def layout(source, entry, pages, order):
 <title>{esc(page_title)}</title>
 <link rel="icon" type="image/svg+xml" href="{esc(prefix)}site/favicon.svg">
 <link rel="canonical" href="{esc(canonical)}">
+<link rel="alternate" type="text/plain" href="{esc(prefix)}llms.txt" title="FreeNAS 阅读指南">
 <link rel="stylesheet" href="{esc(prefix)}site/style.css">
 {theme_init}
 <script type="application/ld+json">{schema_json}</script>
@@ -482,7 +483,7 @@ def layout(source, entry, pages, order):
         <a class="ghost" href="{KB_SITE}">醒觉知识库</a>
         <a class="ghost" href="{REPO}">GitHub 仓库</a><button class="share-link" type="button" data-share>分享本页</button>
       </div>
-      <small><a href="{esc(edit_url)}">本文 Markdown 源文档及版本历史</a> · 来源日期以正文和 Git 历史为准，不将构建日期视为事实核验日期。</small>
+      <small><a href="{esc(prefix)}llms.txt">手册导读</a> · <a href="{esc(edit_url)}">本文 Markdown 源文档及版本历史</a> · 来源日期以正文和 Git 历史为准，不将构建日期视为事实核验日期。</small>
       <small>独立开源知识库 · 非旧版 FreeNAS 系统 · 不隶属于任何 NAS 硬件或系统厂商</small>
       <p id="fn-copy-status" aria-live="polite"></p>
     </footer>
