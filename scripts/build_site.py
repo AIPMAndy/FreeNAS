@@ -313,7 +313,7 @@ def render_planner(pages):
 <path stroke="#6792dc" stroke-width="2" d="M164 76l29-16m-29 21 29-16"/></g></defs>
 <use href="#bay" y="76"/><use href="#bay" y="38"/><use href="#bay"/></svg>
   </div>
-  <div class="planner">
+  <div id="practice" class="planner">
     <div class="plan-row"><strong>7 天实战路线</strong><a href="docs/27-seven-day-playbook.html">打开完整路线 ↗</a></div>
     <div class="days" role="group" aria-label="按天选择">{''.join(tabs)}</div>
     <div aria-live="polite">{''.join(cards)}</div>
@@ -337,7 +337,14 @@ def render_planner(pages):
   </div>
 </details>
   </div>
-</section>'''
+</section>
+<aside id="restore-check" aria-labelledby="restore-check-title">
+  <h2 id="restore-check-title">备份任务显示成功，能确认文件可恢复吗？</h2>
+  <p>还不能。第 2 天的验收依据是有独立副本，且测试文件与恢复到另一目录的副本具有相同的 SHA-256 校验值。</p>
+  <p>这里只读验收标准。一个文件通过，也不能说明整个资料库都能恢复。</p>
+  <div class="reading-links"><a href="?day=2#practice">定位第 2 天</a><a href="docs/27-seven-day-playbook.html#%E7%AC%AC%E4%BA%8C%E5%A4%A9%E5%85%88%E6%81%A2%E5%A4%8D%E5%86%8D%E5%A2%9E%E5%8A%A0%E5%BA%94%E7%94%A8">阅读验收标准</a><a href="docs/23-disaster-recovery-lab.html">第 23 章恢复实验</a><a href="llms.txt">AI 导读</a><a href="task.json">示例 JSON</a></div>
+</aside>
+'''
 
 
 def layout(source, entry, pages, order):
@@ -368,6 +375,10 @@ def layout(source, entry, pages, order):
         "author": {"@type": "Person", "name": "AI酋长Andy", "url": WEBSITE},
         "isBasedOn": edit_url,
     }
+    task_head = ""
+    if source == "README.md":
+        schema["hasPart"] = {'@type': 'WebPageElement', 'url': 'https://aipmandy.github.io/FreeNAS/#restore-check', 'name': '备份任务显示成功，能确认文件可恢复吗？', 'description': '还不能。第 2 天的验收依据是有独立副本，且测试文件与恢复到另一目录的副本具有相同的 SHA-256 校验值。', 'inLanguage': 'zh-CN'}
+        task_head = '<link rel="describedby" type="application/json" href="task.json" title="只读示例 / Read-only example">'
     schema_json = json.dumps(schema, ensure_ascii=False).replace("<", "\\u003c")
 
     doc_meta = ""
@@ -418,7 +429,7 @@ def layout(source, entry, pages, order):
 <link rel="alternate" type="text/plain" href="{esc(prefix)}llms.txt" title="FreeNAS 阅读指南">
 <link rel="stylesheet" href="{esc(prefix)}site/style.css">
 {theme_init}
-<script type="application/ld+json">{schema_json}</script>
+{task_head}<script type="application/ld+json">{schema_json}</script>
 <script defer src="{esc(prefix)}site/reader.js" blocking="render"></script>
 <script defer src="{esc(prefix)}site/app.js" blocking="render"></script>
 <meta property="og:image" content="https://aipmandy.github.io/FreeNAS/site/preview.png">
@@ -525,6 +536,7 @@ def build(out):
             "text": entry["plain"],
         })
     shutil.copytree(ROOT / "site", out / "site")
+    shutil.copy2(ROOT / "task.json", out / "task.json")
     shutil.copy2(ROOT / "llms.txt", out / "llms.txt")
     (out / "search-index.json").write_text(json.dumps(index, ensure_ascii=False), encoding="utf-8")
     (out / ".nojekyll").touch()

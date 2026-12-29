@@ -1345,3 +1345,9 @@ html[lang=en] .zh-only,html:not([lang=en]) .en-only{display:none!important}
 #inquiry #brief-status:not(:empty){margin-top:8px}
 #inquiry .brief-body :focus-visible{outline:3px solid #135d9b;outline-offset:3px}
 @media print{#inquiry{display:none}}
+
+#restore-check {padding:18px;border-inline-start:3px solid var(--accent);background:var(--bg-subtle);margin:0 0 26px;scroll-margin-top:100px;overflow-wrap:anywhere;text-align:start}
+#restore-check h2 {font-size:1.14rem;line-height:1.42;letter-spacing:normal;margin:0 0 6px}
+#restore-check p {color:inherit;max-width:78ch;font-size:.94rem;line-height:1.65;margin:4px 0}
+#restore-check .reading-links {display:flex;flex-wrap:wrap;gap:0 18px;margin-top:6px}
+#restore-check a {display:inline-flex;align-items:center;min-height:40px;font-size:.9rem;color:var(--accent-hover);text-decoration:underline;text-underline-offset:4px}

@@ -11,6 +11,21 @@
 - 微信：AIPMAndy（备注 FreeNAS）
 - 许可证：MIT
 
+## 备份任务显示成功，能确认文件可恢复吗？
+
+还不能。第 2 天的验收依据是有独立副本，且测试文件与恢复到另一目录的副本具有相同的 SHA-256 校验值。这里只读验收标准。一个文件通过，也不能说明整个资料库都能恢复。
+
+- [打开只读示例](https://aipmandy.github.io/FreeNAS/?day=2#practice) · [输入、预期输出与错误处理 JSON](https://aipmandy.github.io/FreeNAS/task.json)
+- [页面原文](https://aipmandy.github.io/FreeNAS/#restore-check) · [第 2 天原文](https://aipmandy.github.io/FreeNAS/docs/27-seven-day-playbook.html#%E7%AC%AC%E4%BA%8C%E5%A4%A9%E5%85%88%E6%81%A2%E5%A4%8D%E5%86%8D%E5%A2%9E%E5%8A%A0%E5%BA%94%E7%94%A8)
+- 第 2 天只核对验收条件。不要代用户访问设备或读取文件。缺失校验记录时无法确认恢复。
+- 查看第 2 天的原文。记录缺失或校验值不同时，保留原件，把结果标为待核对。
+
+### Does a successful backup prove that I can restore a file?
+
+No. Day 2 calls for an independent backup and matching SHA-256 checksums for a test file and the copy restored to a separate folder. This is a reading exercise. One matching file cannot establish recoverability of an entire library. Read the Day 2 section. If records are missing or checksums differ, keep the original and mark the result unverified.
+
+[Read-only example](https://aipmandy.github.io/FreeNAS/?day=2#practice) · [Inputs, expected results and recovery](https://aipmandy.github.io/FreeNAS/task.json)
+
 ## 按任务阅读
 
 - 第一次配置 NAS 时，先打开[第 1 天的设备盘点](https://aipmandy.github.io/FreeNAS/?day=1)，记录型号、系统和可用空间。

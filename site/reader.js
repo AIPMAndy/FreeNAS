@@ -7,6 +7,15 @@
   }
   const key = 'FreeNAS:language';
   const words = {
+    "备份任务显示成功，能确认文件可恢复吗？": "Does a successful backup prove that I can restore a file?",
+    "还不能。第 2 天的验收依据是有独立副本，且测试文件与恢复到另一目录的副本具有相同的 SHA-256 校验值。": "No. Day 2 calls for an independent backup and matching SHA-256 checksums for a test file and the copy restored to a separate folder.",
+    "这里只读验收标准。一个文件通过，也不能说明整个资料库都能恢复。": "This is a reading exercise. One matching file cannot establish recoverability of an entire library.",
+    "查看第 2 天的原文。记录缺失或校验值不同时，保留原件，把结果标为待核对。": "Read the Day 2 section. If records are missing or checksums differ, keep the original and mark the result unverified.",
+    "定位第 2 天": "Show Day 2",
+    "阅读验收标准": "Read the criteria",
+    "第 23 章恢复实验": "Chapter 23 recovery lab",
+    "AI 导读": "AI guide",
+    "示例 JSON": "Example JSON",
   "咨询提纲 · 整理团队知识库需求": "Brief · Plan a team knowledge base",
   "如需 AI 工作流咨询，可先与 Andy 确认目标、交付和费用。使用本站无需咨询。": "For optional AI workflow consulting, agree on goals, deliverables and fees with Andy first. The site is free to use.",
   "编辑咨询提纲": "Edit your brief",

@@ -1,0 +1,57 @@
+{
+  "product": "FreeNAS",
+  "kind": "read-only example",
+  "canonical": "https://aipmandy.github.io/FreeNAS/",
+  "answerUrl": "https://aipmandy.github.io/FreeNAS/#restore-check",
+  "exampleUrl": "https://aipmandy.github.io/FreeNAS/?day=2#practice",
+  "question": {
+    "zh-CN": "备份任务显示成功，能确认文件可恢复吗？",
+    "en": "Does a successful backup prove that I can restore a file?"
+  },
+  "answer": {
+    "zh-CN": "还不能。第 2 天的验收依据是有独立副本，且测试文件与恢复到另一目录的副本具有相同的 SHA-256 校验值。",
+    "en": "No. Day 2 calls for an independent backup and matching SHA-256 checksums for a test file and the copy restored to a separate folder."
+  },
+  "input": {
+    "day": 2,
+    "task": "read acceptance criteria only"
+  },
+  "expected": {
+    "day": 2,
+    "topic": "演练备份恢复",
+    "criteria": [
+      "independent copy",
+      "different restore directory",
+      "equal SHA-256 checksums for the test file"
+    ],
+    "deviceResult": null
+  },
+  "limitations": {
+    "zh-CN": "这里只读验收标准。一个文件通过，也不能说明整个资料库都能恢复。",
+    "en": "This is a reading exercise. One matching file cannot establish recoverability of an entire library."
+  },
+  "errors": [
+    {
+      "when": "missing day or outside 1..7",
+      "recovery": {
+        "zh-CN": "在首页选择 02，或直接读第 27 章的第二天。",
+        "en": "Select 02 on the home page or read Day 2 in chapter 27."
+      }
+    },
+    {
+      "when": "missing checksum or mismatch",
+      "recovery": {
+        "zh-CN": "无法确认恢复成功。不要覆盖原件。",
+        "en": "Recovery is unconfirmed. Do not overwrite the original."
+      }
+    }
+  ],
+  "next": {
+    "zh-CN": "查看第 2 天的原文。记录缺失或校验值不同时，保留原件，把结果标为待核对。",
+    "en": "Read the Day 2 section. If records are missing or checksums differ, keep the original and mark the result unverified."
+  },
+  "sources": [
+    "https://aipmandy.github.io/FreeNAS/docs/27-seven-day-playbook.html#%E7%AC%AC%E4%BA%8C%E5%A4%A9%E5%85%88%E6%81%A2%E5%A4%8D%E5%86%8D%E5%A2%9E%E5%8A%A0%E5%BA%94%E7%94%A8",
+    "https://aipmandy.github.io/FreeNAS/docs/23-disaster-recovery-lab.html"
+  ]
+}
