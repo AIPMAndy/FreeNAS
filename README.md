@@ -9,7 +9,7 @@
 <!-- andy-contact:start -->
 **[在线文档站（支持全文搜索）](https://aipmandy.github.io/FreeNAS/)** · [7 天落地路线](docs/27-seven-day-playbook.md) · [100 种 NAS 玩法](docs/25-100-nas-plays.md) · [AI Agent 接入](docs/08-ai-agent-nas.md) · [极空间 Z2 Pro 实战](docs/12-zspace-z2-pro.md) · [安全基线](docs/06-security.md) · [English](README.en.md)
 
-**作者：AI 酋长 Andy · 星觉科技** — [个人官网](https://metaver.vip/) · [公司官网](https://www.a6no1.cn/) · [AI 醒觉知识库](https://kb.metaver.vip/) · 微信 `AIPMAndy`（备注 FreeNAS）
+**作者：AI酋长Andy · 星觉科技** — [个人官网](https://metaver.vip/) · [公司官网](https://www.a6no1.cn/) · [AI 醒觉知识库](https://kb.metaver.vip/) · 微信 `AIPMAndy`（备注 FreeNAS）
 
 ---
 <!-- andy-contact:end -->
@@ -212,7 +212,7 @@ python3 -m http.server 8000 --directory dist
 
 ## 作者与项目
 
-**AI 酋长 Andy · 星觉科技** — 面向企业提供 AI + IP 获客服务，面向个人提供高管 AI 陪跑与开源实战手册。文档全部免费阅读，不加微信也可获取全部源码与教程。
+**AI酋长Andy · 星觉科技** — 面向企业提供 AI + IP 获客服务，面向个人提供高管 AI 陪跑与开源实战手册。文档全部免费阅读，不加微信也可获取全部源码与教程。
 
 - 在线文档站：[https://aipmandy.github.io/FreeNAS/](https://aipmandy.github.io/FreeNAS/)
 - 个人官网：[https://metaver.vip/](https://metaver.vip/)
