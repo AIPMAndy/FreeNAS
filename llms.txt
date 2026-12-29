@@ -4,7 +4,7 @@
 
 - 在线文档站：https://aipmandy.github.io/FreeNAS/
 - GitHub 仓库：https://github.com/AIPMAndy/FreeNAS
-- 作者：AI 酋长 Andy · 星觉科技
+- 作者：AI酋长Andy · 星觉科技
 - 个人官网：https://metaver.vip/
 - 公司官网：https://www.a6no1.cn/
 - AI 醒觉知识库：https://kb.metaver.vip/

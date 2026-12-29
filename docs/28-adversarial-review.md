@@ -36,5 +36,5 @@
 
 <!-- andy-contact:start -->
 ---
-**作者：AI 酋长 Andy** · [个人官网 metaver.vip](https://metaver.vip/) · 微信：`AIPMAndy`（备注 FreeNAS） · [更多开源项目](https://github.com/AIPMAndy)
+**作者：AI酋长Andy** · [个人官网 metaver.vip](https://metaver.vip/) · 微信：`AIPMAndy`（备注 FreeNAS） · [更多开源项目](https://github.com/AIPMAndy)
 <!-- andy-contact:end -->

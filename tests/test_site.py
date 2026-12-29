@@ -50,7 +50,7 @@ class SiteTests(unittest.TestCase):
                 self.assertIn('<article class="doc-article" lang="en">', html)
             else:
                 self.assertNotIn('<article class="doc-article" lang="en">', html)
-            self.assertEqual(schema["author"]["name"], "AI 酋长 Andy")
+            self.assertEqual(schema["author"]["name"], "AI酋长Andy")
             self.assertTrue(schema["isBasedOn"].startswith("https://github.com/AIPMAndy/FreeNAS/blob/main/"))
             parser = LinkParser()
             parser.feed(html)

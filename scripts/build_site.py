@@ -20,7 +20,7 @@ COMPANY_SITE = "https://www.a6no1.cn/"
 SERVICES = "https://metaver.vip/services"
 KB_SITE = "https://kb.metaver.vip/"
 CONTACT = "AIPMAndy"
-DEFAULT_DESC = "FreeNAS：AI 时代的 NAS 私有数据中心开源实战手册，29 章覆盖选购、存储、备份、Docker、安全、AI Agent 接入与 100 种玩法，AI 酋长 Andy 维护。"
+DEFAULT_DESC = "FreeNAS：AI 时代的 NAS 私有数据中心开源实战手册，29 章覆盖选购、存储、备份、Docker、安全、AI Agent 接入与 100 种玩法，AI酋长Andy 维护。"
 MD = MarkdownIt("commonmark", {"html": False}).enable("table")
 BRAND = re.compile(r"<!-- andy-contact:start -->.*?<!-- andy-contact:end -->", re.S)
 
@@ -365,7 +365,7 @@ def layout(source, entry, pages, order):
         "@type": "WebPage" if source == "README.md" else "TechArticle",
         "url": canonical, "name": page_title, "description": meta_desc,
         "inLanguage": article_language,
-        "author": {"@type": "Person", "name": "AI 酋长 Andy", "url": WEBSITE},
+        "author": {"@type": "Person", "name": "AI酋长Andy", "url": WEBSITE},
         "isBasedOn": edit_url,
     }
     schema_json = json.dumps(schema, ensure_ascii=False).replace("<", "\\u003c")
@@ -408,7 +408,7 @@ def layout(source, entry, pages, order):
 <meta name="description" content="{esc(meta_desc)}">
 <meta name="theme-color" content="#f7f8fb">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="FreeNAS · AI 酋长 Andy">
+<meta property="og:site_name" content="FreeNAS · AI酋长Andy">
 <meta property="og:title" content="{esc(page_title)}">
 <meta property="og:description" content="{esc(meta_desc)}">
 <meta property="og:url" content="{esc(canonical)}">
@@ -431,7 +431,7 @@ def layout(source, entry, pages, order):
 <div class="progress-bar" id="fn-progress" aria-hidden="true"></div>
 <a class="skip" href="#fn-content">跳至正文</a>
 <header class="top">
-  <a class="wordmark" href="{esc(prefix)}index.html">{brand_svg}<span><b>FreeNAS</b><small>AI 时代 NAS 实战 · by AI 酋长 Andy</small></span></a>
+  <a class="wordmark" href="{esc(prefix)}index.html">{brand_svg}<span><b>FreeNAS</b><small>AI 时代 NAS 实战 · by AI酋长Andy</small></span></a>
   <nav aria-label="品牌与项目">
     <a href="{WEBSITE}">个人官网</a>
     <a href="{COMPANY_SITE}">公司官网</a>
@@ -470,7 +470,7 @@ def layout(source, entry, pages, order):
     {pager}
     <footer class="author">
       <div class="author-head">
-        <strong>AI 酋长 Andy · 星觉科技</strong>
+        <strong>AI酋长Andy · 星觉科技</strong>
         <span class="author-badge">免费开源 · MIT</span>
       </div>
       <p>面向企业做 AI + IP 获客，面向个人做高管 AI 陪跑，并把一线实战开源成免费中文手册。文档全部免费阅读，无需加微信；交流 NAS、AI 工作流与合作，微信备注 <code>FreeNAS</code>。</p>

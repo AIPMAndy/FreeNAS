@@ -118,5 +118,5 @@ Z2 Pro 的 4GB 内存适合轻量服务，不适合默认运行大量数据库�
 
 <!-- andy-contact:start -->
 ---
-**作者：AI 酋长 Andy** · [个人官网 metaver.vip](https://metaver.vip/) · 微信：`AIPMAndy`（备注 FreeNAS） · [更多开源项目](https://github.com/AIPMAndy)
+**作者：AI酋长Andy** · [个人官网 metaver.vip](https://metaver.vip/) · 微信：`AIPMAndy`（备注 FreeNAS） · [更多开源项目](https://github.com/AIPMAndy)
 <!-- andy-contact:end -->
