@@ -503,6 +503,26 @@ def layout(source, entry, pages, order):
 </div>
 <button type="button" id="fn-backtop" class="backtop" hidden aria-label="返回顶部" title="返回顶部">↑</button>
 <div id="fn-toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script data-aw="pv-v1">
+(() => {{
+ if (location.origin!=='https://aipmandy.github.io' || top!==self || window.__awVisible || navigator.doNotTrack==='1' || navigator.globalPrivacyControl || navigator.webdriver) return;
+ const path='/FreeNAS/';
+ if (path==='/' ? !['/','/index.html'].includes(location.pathname) : !location.pathname.startsWith(path)) return;
+ window.__awVisible=true;
+ let sent=false;
+ function show(){{
+  if(sent || document.visibilityState!=='visible' || document.prerendering)return;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{{
+   if(sent || document.visibilityState!=='visible' || document.prerendering)return;
+   sent=true;
+   document.removeEventListener('visibilitychange',show);
+   fetch('https://metaver.vip/api/analytics/collect',{{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true,body:JSON.stringify({{type:'PAGE_VIEW',path,target:'pages:visible-v1'}})}}).catch(()=>{{}});
+  }}));
+ }}
+ document.addEventListener('visibilitychange',show);
+ show();
+}})();
+</script>
 </body>
 </html>"""
 
